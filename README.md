@@ -15,6 +15,7 @@ Copy-Item .env.example .env
 
 Backend environment variables:
 
+- Set `NODE_ENV=production` on the host.
 - `MONGODB_URI` — MongoDB connection string, including the database name.
 - `JWT_SECRET` — secret for signing admin tokens; at least 32 characters.
 - `CLIENT_URL` — allowed frontend origin.

@@ -70,6 +70,27 @@ test('years, individual members, and group team constraints are enforced', () =>
   assert.equal(registrationSchemaFor(group).safeParse({ ...leader(), teamName: 'Team', members: [{ ...member, collegeId: '22CSA1' }] }).success, false)
 })
 
+test('registration schemas accept the maximum team member count', () => {
+  const group = event({ participation: 'group', minTeamSize: 2, maxTeamSize: 20 })
+  const members = Array.from({ length: 19 }, (_, index) => ({ fullName: `Member ${index + 1}`, year: 1 }))
+  const registration = { ...leader(), teamName: 'Team', members }
+  assert.equal(registrationSchemaFor(group).safeParse(registration).success, true)
+  assert.equal(registrationSchemaFor(group, { partial: true }).safeParse({ ...leader(), members }).success, true)
+})
+
+test('registration schemas reject more than the maximum team member count', () => {
+  const group = event({ participation: 'group', minTeamSize: 2, maxTeamSize: 20 })
+  const members = Array.from({ length: 20 }, (_, index) => ({ fullName: `Member ${index + 1}`, year: 1 }))
+  const registration = { ...leader(), teamName: 'Team', members }
+  for (const parsed of [
+    registrationSchemaFor(group).safeParse(registration),
+    registrationSchemaFor(group, { partial: true }).safeParse({ ...leader(), members }),
+  ]) {
+    assert.equal(parsed.success, false)
+    assert.ok(parsed.error.issues.some((issue) => issue.path[0] === 'members'))
+  }
+})
+
 test('registration state uses student seats and the India event end', () => {
   assert.equal(registrationState(event(), 46), 'open')
   assert.equal(registrationState(event({ participation: 'group', minTeamSize: 4, maxTeamSize: 6 }), 47), 'closed')

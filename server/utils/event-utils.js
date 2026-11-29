@@ -5,6 +5,7 @@ import { z } from 'zod'
 // College-only registrations must use one of these departments.
 export const DEPARTMENTS = ['CSA', 'CSB', 'AI', 'AIDS', 'MECH', 'CIVIL', 'EC', 'EEE', 'CYBER', 'VLSI']
 export const COLLEGE_ID_PATTERN = /^\d{2}[A-Z]{1,6}\d{1,4}$/
+const maxTeamSize = 20
 export const limits = {
   title: 180, description: 3000, time: 80, venue: 180, name: 120, email: 254,
   mobile: 10, department: 60, collegeId: 30, collegeName: 160, teamName: 80,
@@ -27,8 +28,8 @@ export const eventSchema = z.object({
   allowedYears: z.array(z.number().int().min(1).max(4)).min(1).max(4).refine((years) => new Set(years).size === years.length, 'Allowed years must be unique.'),
   seatLimit: z.number().int().min(1).max(100000), closingAt: z.coerce.date(),
   published: z.boolean().default(false), participation: z.enum(['individual', 'group']),
-  minTeamSize: z.number().int().min(2).max(20).optional(),
-  maxTeamSize: z.number().int().min(2).max(20).optional(),
+  minTeamSize: z.number().int().min(2).max(maxTeamSize).optional(),
+  maxTeamSize: z.number().int().min(2).max(maxTeamSize).optional(),
   collegeOnly: z.boolean().default(true),
 }).strict().superRefine(validateEvent)
 
@@ -90,10 +91,11 @@ const baseRegistration = z.object({
   mobile: mobileSchema, department: text(limits.department).optional(), year: z.number().int().min(1).max(4),
   collegeId: text(limits.collegeId).transform((value) => value.toUpperCase()).optional(),
   collegeName: text(limits.collegeName).optional(), teamName: text(limits.teamName).optional(),
+  // Team size includes the registrant, so the member array is one shorter.
   members: z.array(z.object({
     fullName: text(limits.name), department: text(limits.department).optional(), year: z.number().int().min(1).max(4),
     collegeId: text(limits.collegeId).transform((value) => value.toUpperCase()).optional(),
-  }).strict()).optional(), website: z.string().optional(),
+  }).strict()).max(maxTeamSize - 1).optional(), website: z.string().optional(),
 }).strict()
 
 export function registrationSchemaFor(event, { partial = false } = {}) {

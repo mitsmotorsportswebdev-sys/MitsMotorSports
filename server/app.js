@@ -35,6 +35,18 @@ function noStoreMiddleware(_request, response, next) {
   next()
 }
 
+// Logs server errors without exposing them to the client.
+export function errorHandler(error, _request, response, _next) {
+  console.error(error.message, error.stack)
+  if (error.type === 'entity.parse.failed') {
+    return response.status(400).json({ success: false, message: 'Invalid request body' })
+  }
+  if (error.type === 'entity.too.large') {
+    return response.status(413).json({ success: false, message: 'Request too large' })
+  }
+  return response.status(500).json({ success: false, message: 'Internal server error' })
+}
+
 export function createApp({ Admin, config, EventModel = Event, RegistrationModel = Registration }) {
   const app = express()
   app.set('trust proxy', config.trustProxy)
@@ -116,6 +128,8 @@ export function createApp({ Admin, config, EventModel = Event, RegistrationModel
   mountLegacyRoutes(app, { LegacyModel: Legacy, ImageModel: Image, authenticate, config })
   mountTeamRoutes(app, { ProjectModel: Project, GroupModel: Group, MemberModel: Member, ImageModel: Image, authenticate, config })
   mountGalleryRoutes(app, { GalleryModel: Gallery, ImageModel: Image, authenticate })
+
+  app.use(errorHandler)
 
   return app
 }

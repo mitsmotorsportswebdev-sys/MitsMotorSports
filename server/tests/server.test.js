@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import http from 'node:http'
+import express from 'express'
 import test from 'node:test'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import { createApp } from '../app.js'
+import { createApp, errorHandler } from '../app.js'
 import { setupAdmin } from '../utils/provision.js'
 
 const config = {
@@ -36,6 +37,18 @@ async function createFixture() {
   server.listen(0)
   await once(server, 'listening')
   return { admin, server, url: `http://127.0.0.1:${server.address().port}` }
+}
+
+// Builds a small app that shares the production error handler for request-error tests.
+async function createErrorFixture() {
+  const app = express()
+  app.use(express.json({ limit: '20kb' }))
+  app.get('/test-error', () => { throw new Error('test-only internal detail') })
+  app.use(errorHandler)
+  const server = http.createServer(app)
+  server.listen(0)
+  await once(server, 'listening')
+  return { server, url: `http://127.0.0.1:${server.address().port}` }
 }
 
 // Sends a JSON POST to the fixture server.
@@ -81,6 +94,40 @@ test('login rate limiting returns a clear error', async (t) => {
   for (let attempt = 0; attempt < 6; attempt += 1) responses.push(await post(fixture.url, '/api/admin/login', { email: config.adminEmail, password: 'wrong-password' }))
   assert.equal(responses.at(-1).status, 429)
   assert.match((await responses.at(-1).json()).message, /Too many login attempts/)
+})
+
+test('malformed JSON returns a generic bad-request response', async (t) => {
+  const fixture = await createErrorFixture()
+  t.after(() => fixture.server.close())
+  const response = await fetch(`${fixture.url}/test-error`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{invalid',
+  })
+  assert.equal(response.status, 400)
+  assert.deepEqual(await response.json(), { success: false, message: 'Invalid request body' })
+})
+
+test('oversized JSON returns a generic payload-too-large response', async (t) => {
+  const fixture = await createErrorFixture()
+  t.after(() => fixture.server.close())
+  const response = await fetch(`${fixture.url}/test-error`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ value: 'x'.repeat(20 * 1024) }),
+  })
+  assert.equal(response.status, 413)
+  assert.deepEqual(await response.json(), { success: false, message: 'Request too large' })
+})
+
+test('unexpected errors return a generic internal-server response', async (t) => {
+  const fixture = await createErrorFixture()
+  t.after(() => fixture.server.close())
+  const response = await fetch(`${fixture.url}/test-error`)
+  const body = await response.text()
+  assert.equal(response.status, 500)
+  assert.deepEqual(JSON.parse(body), { success: false, message: 'Internal server error' })
+  assert.doesNotMatch(body, /stack|test-only internal detail/)
 })
 
 test('invalid and expired tokens are rejected without database changes', async (t) => {
