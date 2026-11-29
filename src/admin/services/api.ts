@@ -1,17 +1,13 @@
 import { clearAuth, getToken } from './auth'
 import type {
-  AboutContent,
   AdminEvent,
   AdminUser,
   ApiEnvelope,
   AuthResponse,
   GalleryItem,
-  HomeContent,
   ImageAsset,
   LegacyItem,
   Project,
-  Sponsor,
-  TeamMember,
 } from '../types'
 
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
@@ -116,11 +112,6 @@ export const adminApi = {
     method: 'POST',
     body: JSON.stringify({ currentPassword, newPassword }),
   }, true),
-  getHome: () => request<HomeContent | null>('/home'),
-  updateHome: (content: Partial<HomeContent>) => request<HomeContent>('/admin/home', { method: 'PUT', body: JSON.stringify(content) }, true),
-  getAbout: () => request<AboutContent | null>('/about'),
-  updateAbout: (content: Partial<AboutContent>) => request<AboutContent>('/admin/about', { method: 'PUT', body: JSON.stringify(content) }, true),
-  getProjects: () => request<Project[]>('/projects'),
   getAdminProjects: () => request<AdminProjectSummary[]>('/admin/projects', {}, true),
   getAdminProject: (slug: string) => request<AdminProject>(`/admin/projects/${slug}`, {}, true),
   updateAdminProject: (slug: string, project: Partial<AdminProject>) => request<AdminProject>(`/admin/projects/${slug}`, { method: 'PATCH', body: JSON.stringify(project) }, true),
@@ -137,9 +128,6 @@ export const adminApi = {
   uploadMemberPhoto: (id: string, file: File) => request<{ imageUrl: string }>(`/admin/members/${id}/photo`, { method: 'PUT', body: file, headers: { 'Content-Type': 'image/jpeg' } }, true),
   deleteMemberPhoto: (id: string) => request<{ imageUrl: null }>(`/admin/members/${id}/photo`, { method: 'DELETE' }, true),
   createProject: (project: Omit<Project, '_id'>) => request<Project>('/admin/projects', { method: 'POST', body: JSON.stringify(project) }, true),
-  getTeam: () => request<TeamMember[]>('/team'),
-  getAlumni: () => request<unknown[]>('/alumni'),
-  getSponsors: () => request<Sponsor[]>('/sponsors'),
   getGallery: (program?: GalleryItem['program']) => request<GalleryItem[]>(`/admin/gallery${program ? `?program=${program}` : ''}`, {}, true),
   createGallery: (item: Omit<GalleryItem, 'id' | 'photos'>) => request<GalleryItem>('/admin/gallery', { method: 'POST', body: JSON.stringify(item) }, true),
   updateGallery: (id: string, item: Partial<Omit<GalleryItem, 'id' | 'photos'>>) => request<GalleryItem>(`/admin/gallery/${id}`, { method: 'PUT', body: JSON.stringify(item) }, true),
@@ -244,6 +232,4 @@ export type EventFormPayload = {
   collegeOnly: boolean
 }
 
-export type ContentCollection = Project | TeamMember | Sponsor | GalleryItem | LegacyItem | unknown
-export type ContentLoader = () => Promise<ContentCollection[]>
 export type User = AdminUser

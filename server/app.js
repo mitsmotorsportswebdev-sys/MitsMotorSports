@@ -1,3 +1,5 @@
+// Creates the Express API and mounts authentication and resource routes.
+// Used by index.js and the server tests.
 import bcrypt from 'bcryptjs'
 import cors from 'cors'
 import express from 'express'
@@ -5,17 +7,19 @@ import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
 import jwt from 'jsonwebtoken'
 import { z } from 'zod'
-import { mountEventRoutes } from './event-routes.js'
-import { Event, Registration } from './events-model.js'
-import { mountLegacyRoutes } from './legacy-routes.js'
-import { Legacy } from './legacy-model.js'
-import { mountGalleryRoutes } from './gallery-routes.js'
-import { Gallery } from './gallery-model.js'
-import { mountTeamRoutes } from './team-routes.js'
-import { Group, Image, Member, Project } from './team-model.js'
+import { mountEventRoutes } from './routes/event-routes.js'
+import { Event, Registration } from './models/events-model.js'
+import { mountLegacyRoutes } from './routes/legacy-routes.js'
+import { Legacy } from './models/legacy-model.js'
+import { mountGalleryRoutes } from './routes/gallery-routes.js'
+import { Gallery } from './models/gallery-model.js'
+import { mountTeamRoutes } from './routes/team-routes.js'
+import { Group, Image, Member, Project } from './models/team-model.js'
 
+// Unknown emails still take the password-hash comparison path.
 const dummyHash = bcrypt.hashSync('dummy-password-that-is-never-valid', 12)
 const credentialsSchema = z.object({ email: z.string().trim().email(), password: z.string() })
+// Password changes require a new password of at least 10 characters.
 const passwordSchema = z.object({ currentPassword: z.string(), newPassword: z.string().min(10) })
 
 function publicUser(admin) {
@@ -38,6 +42,7 @@ export function createApp({ Admin, config, EventModel = Event, RegistrationModel
   app.use(cors({ origin: config.clientUrl, credentials: false }))
   app.use(express.json({ limit: '20kb' }))
 
+  // Login is limited to 5 attempts per minute per client.
   const loginLimiter = rateLimit({
     windowMs: 60_000,
     limit: 5,
@@ -46,6 +51,7 @@ export function createApp({ Admin, config, EventModel = Event, RegistrationModel
     message: { success: false, message: 'Too many login attempts. Try again shortly.' },
   })
 
+  // POST /api/admin/login — public; verifies credentials and returns an admin token.
   app.post('/api/admin/login', noStoreMiddleware, loginLimiter, async (request, response) => {
     const parsed = credentialsSchema.safeParse(request.body)
     if (!parsed.success) return response.status(400).json({ success: false, message: 'Please provide a valid email and password.' })
@@ -64,6 +70,7 @@ export function createApp({ Admin, config, EventModel = Event, RegistrationModel
     return response.json({ success: true, data: { token, user: publicUser(admin) } })
   })
 
+  // Checks the signed token against the current admin and password-change timestamp.
   async function authenticate(request, response, next) {
     const header = request.get('authorization')
     if (!header?.startsWith('Bearer ')) return response.status(401).json({ success: false, message: 'Authentication required.' })
@@ -79,10 +86,12 @@ export function createApp({ Admin, config, EventModel = Event, RegistrationModel
     }
   }
 
+  // GET /api/admin/session — admin; returns the current authenticated user.
   app.get('/api/admin/session', noStoreMiddleware, authenticate, (request, response) => {
     return response.json({ success: true, data: { user: publicUser(request.admin) } })
   })
 
+  // POST /api/admin/password — admin; changing the password invalidates older tokens.
   app.post('/api/admin/password', authenticate, async (request, response) => {
     const parsed = passwordSchema.safeParse(request.body)
     if (!parsed.success) return response.status(400).json({ success: false, message: 'New password must be at least 10 characters.' })

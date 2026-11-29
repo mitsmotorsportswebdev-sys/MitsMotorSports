@@ -13,50 +13,12 @@ export interface ImageAsset {
   size?: number
 }
 
-export interface HomeContent {
-  _id?: string
-  title: string
-  subtitle: string
-  heroImage?: ImageAsset
-  sections: unknown[]
-  isPublished: boolean
-}
-
-export interface AboutContent {
-  _id?: string
-  title: string
-  content: string
-  image?: ImageAsset
-  isPublished: boolean
-}
-
 export interface Project {
   _id: string
   slug: string
   name: string
   description: string
   category: string
-  image?: ImageAsset
-  isPublished: boolean
-  order: number
-}
-
-export interface TeamMember {
-  _id: string
-  name: string
-  role: string
-  department: string
-  bio: string
-  image?: ImageAsset
-  isPublished: boolean
-  order: number
-}
-
-export interface Sponsor {
-  _id: string
-  name: string
-  website: string
-  tier: 'gold' | 'silver' | 'partner' | 'featured' | string
   image?: ImageAsset
   isPublished: boolean
   order: number
