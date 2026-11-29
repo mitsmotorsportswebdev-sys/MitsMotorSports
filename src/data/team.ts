@@ -1,3 +1,6 @@
+// Seed input only: seed-team-page.js rebuilds the Team page from this file; no public runtime import uses these records.
+// Editing the source does not update the live database until the seed script is run.
+// Unlike the additive seeds, this script resets and recreates the Team page records.
 export interface TeamMember {
   id: string
   name: string

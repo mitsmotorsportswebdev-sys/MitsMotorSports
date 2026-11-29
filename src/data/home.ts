@@ -1,3 +1,4 @@
+// Runtime content source for the homepage sections rendered by Hero, CollegeAbout, and Projects.
 import { Cpu, Handshake, Wrench } from 'lucide-react'
 
 export type HomeImage = {

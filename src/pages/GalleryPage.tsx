@@ -1,3 +1,5 @@
+// Serves /gallery; loads cards from GET /gallery and uses local galleryCategories for program labels.
+// API failures are shown as errors rather than falling back to static galleryItems.
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -28,6 +30,7 @@ interface GalleryItem {
 
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
 
+// Resolves backend-relative image paths against the configured API origin.
 function resolveGalleryImage(url: string) {
   if (/^(https?:|blob:|data:)/i.test(url)) return url
   if (!/^https?:\/\//i.test(apiUrl)) return url
@@ -77,6 +80,7 @@ function GalleryCard({ item, categoryLabel, onOpen }: { item: GalleryItem; categ
   )
 }
 
+// Supports keyboard navigation between the selected card's photos and adjacent cards.
 function GalleryLightbox({ item, items, onClose, onChange }: { item: GalleryItem; items: GalleryItem[]; onClose: () => void; onChange: (item: GalleryItem) => void }) {
   const index = items.findIndex((candidate) => candidate.id === item.id)
   const categoryLabel = galleryCategories.find((category) => category.id === item.program)?.label
@@ -89,6 +93,7 @@ function GalleryLightbox({ item, items, onClose, onChange }: { item: GalleryItem
 
   useEffect(() => { setPhotoIndex(0) }, [item.id])
 
+  // Keeps an unmounted page from applying a late gallery response to state.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
@@ -130,6 +135,7 @@ export default function GalleryPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const activeCategoryDetails = galleryCategories.find((category) => category.id === activeCategory) ?? galleryCategories[0]
+  // Each program tab keeps the order of its card array as returned by the API.
   const visibleItems = useMemo(() => galleryData[activeCategory], [activeCategory, galleryData])
 
   useEffect(() => {

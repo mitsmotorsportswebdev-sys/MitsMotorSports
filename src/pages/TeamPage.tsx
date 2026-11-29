@@ -1,3 +1,5 @@
+// Serves /team; loads GET /projects/team and renders backend groups as roster sections.
+// Blank member names and empty groups are filtered before rendering; members use their group as department.
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { motion } from 'framer-motion'
@@ -21,6 +23,7 @@ export default function TeamPage() {
       .catch((err) => setError(err instanceof Error ? err.message : 'The team could not be loaded.'))
       .finally(() => setLoading(false))
   }, [])
+  // Preserve API group order while removing empty roster rows and sections.
   const groups = project?.groups
     .map((group) => ({ ...group, members: group.members.filter((member) => member.name) }))
     .filter((group) => group.members.length > 0) ?? []

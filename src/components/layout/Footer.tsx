@@ -1,3 +1,4 @@
+// Shared public-site footer rendered by SiteLayout.
 import { Mail, MapPin, Phone } from 'lucide-react'
 import clubLogo from '../../assets/images/faviconLogo (1).jpg'
 import instagramIcon from '../../assets/icons/instagram.svg'

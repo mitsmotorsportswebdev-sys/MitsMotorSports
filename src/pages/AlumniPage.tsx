@@ -1,3 +1,5 @@
+// Serves /alumni; loads the Alumni project from GET /projects/alumni and groups members by backend group/year.
+// Empty member names and groups with no remaining members are omitted; this page has no static data fallback.
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import AlumniSection from '../components/alumni/AlumniSection'
@@ -15,6 +17,7 @@ export default function AlumniPage() {
       .finally(() => setLoading(false))
   }, [])
 
+  // The backend group name is the displayed season; empty groups do not create empty archive sections.
   const seasons = project?.groups
     .map((group) => ({
       year: group.name,

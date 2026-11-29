@@ -1,3 +1,5 @@
+// Seed input only: seed-alumni.js reads this file; no public frontend runtime import uses these records.
+// The seed script refuses to seed an existing Alumni project, so source edits do not update the live database.
 export interface AlumniStat {
   label: string
   value: string | number

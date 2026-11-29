@@ -1,3 +1,5 @@
+// Rendered globally by App; saves/restores window and scrollable-container positions across router navigation.
+// POP navigation restores prior positions, new routes reset to the top, and hash routes target their element.
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 
@@ -13,6 +15,7 @@ type ScrollState = {
 
 const STORAGE_KEY = 'mits-motorsports-scroll-positions'
 
+// Includes nested scrolling regions as well as the document so route changes restore both.
 function getScrollableContainers() {
   return Array.from(document.querySelectorAll<HTMLElement>('*')).filter((element) => {
     const style = window.getComputedStyle(element)
@@ -34,6 +37,7 @@ function readSavedPositions() {
   }
 }
 
+// Stores positions in sessionStorage keyed by the router location key.
 function savePosition(key: string) {
   const containers = getScrollableContainers()
   const state: ScrollState = {
@@ -59,6 +63,7 @@ function resetScroll() {
   })
 }
 
+// Falls back to the top when a history entry has no saved position.
 function restoreScroll(key: string) {
   const saved = readSavedPositions()[key]
   if (!saved) {
@@ -87,6 +92,7 @@ export default function ScrollManager() {
   const navigationType = useNavigationType()
   const previousKey = useRef(location.key)
 
+  // Disable browser-managed restoration so the router's saved positions remain authoritative.
   useLayoutEffect(() => {
     if (window.history.scrollRestoration !== undefined) {
       window.history.scrollRestoration = 'manual'

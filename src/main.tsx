@@ -1,3 +1,5 @@
+// Mounts the app under the browser router, Helmet provider, and React StrictMode.
+// Global styles are loaded once at the application entry point.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'

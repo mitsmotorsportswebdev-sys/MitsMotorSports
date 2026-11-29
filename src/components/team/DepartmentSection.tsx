@@ -1,3 +1,5 @@
+// Groups crew cards under a department heading for project and team pages.
+// Filters inactive members and sorts the remainder by displayOrder before rendering.
 import { motion } from 'framer-motion'
 import CrewCard from '../crew/CrewCard'
 

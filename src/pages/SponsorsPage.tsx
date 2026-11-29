@@ -1,3 +1,4 @@
+// Serves /sponsors from activeSponsors; features the Muthoot Group first and lists remaining sponsors below.
 import { Helmet } from 'react-helmet-async'
 import { motion } from 'framer-motion'
 import FeaturedSponsor from '../components/sponsors/FeaturedSponsor'

@@ -1,3 +1,4 @@
+// Shared project hero used by AethonPage and EBajaPage; empty image URLs render a placeholder.
 import { motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Image as ImageIcon } from 'lucide-react'
 

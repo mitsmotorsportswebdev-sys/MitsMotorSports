@@ -1,3 +1,4 @@
+// Groups AlumniCard entries under a year/season heading; rendered by AlumniPage on /alumni.
 import { motion } from 'framer-motion'
 import AlumniCard, { type AlumniCardMember } from './AlumniCard'
 

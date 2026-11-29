@@ -1,3 +1,4 @@
+// Homepage hero using the local hero content in src/data/home.ts.
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import { Link } from 'react-router-dom'

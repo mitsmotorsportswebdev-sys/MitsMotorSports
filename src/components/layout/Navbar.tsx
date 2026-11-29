@@ -1,3 +1,5 @@
+// Public navigation rendered by SiteLayout; route changes close both the project dropdown and mobile menu.
+// NavLink supplies active-link styling, while project routes share a dedicated dropdown.
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -16,11 +18,13 @@ export default function Navbar() {
   const [projectsOpen, setProjectsOpen] = useState(false)
   const location = useLocation()
 
+  // Updates the compact header treatment after the page scrolls past its initial position.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
     onScroll(); window.addEventListener('scroll', onScroll)
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+  // Prevents menus from remaining open after navigating to a different route.
   useEffect(() => { setOpen(false); setProjectsOpen(false) }, [location.pathname])
   const itemClass = ({ isActive }: { isActive: boolean }) => `nav-link ${isActive ? 'text-red-500' : ''}`
 

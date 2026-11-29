@@ -1,3 +1,4 @@
+// Alumni portrait card used by AlumniSection on /alumni; shows a placeholder when imageUrl is empty.
 import { Image as ImageIcon } from 'lucide-react'
 import { motion } from 'framer-motion'
 
@@ -11,6 +12,7 @@ export type AlumniCardMember = {
   role?: string
 }
 
+// Keeps the portrait region consistent when no alumni image has been supplied.
 export default function AlumniCard({ alumni }: { alumni: AlumniCardMember }) {
   const hasImage = alumni.imageUrl.trim().length > 0
 

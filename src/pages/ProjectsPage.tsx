@@ -1,3 +1,4 @@
+// Serves /projects; the featured project list is shared with the homepage Projects component.
 import Projects from '../components/home/Projects'
 
 export default function ProjectsPage() {

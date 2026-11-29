@@ -1,3 +1,4 @@
+/* Fixed background layer for the canvas topography rendered by TopographyBackground. */
 /* Fixed full-screen layer. Dot grid is pure CSS (never redrawn).
    Gradient is centred in each 36px tile, so the first dot sits at 18px. */
 .topo-bg {

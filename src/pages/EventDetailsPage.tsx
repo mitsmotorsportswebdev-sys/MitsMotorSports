@@ -1,9 +1,12 @@
+// Serves /events/:eventId; loads GET /events/:id and submits through POST /events/:id/registrations.
+// Registration is available only when the API state is open; the form validates required fields and includes a honeypot.
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { CalendarDays, Clock3, MapPin, Users } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { EventListingError, getPublicEvent, registerForEvent, type FieldErrors, type PublicEvent, type RegistrationMember, type RegistrationPayload } from '../services/eventListingService'
 import './event-details.css'
 
+// Keep department options aligned with the backend's accepted college departments.
 const departments = ['CSA', 'CSB', 'AI', 'AIDS', 'MECH', 'CIVIL', 'EC', 'EEE', 'CYBER', 'VLSI']
 const newMember = (): RegistrationMember => ({ fullName: '', department: '', year: 1, collegeId: '' })
 const newForm = (): RegistrationPayload => ({ fullName: '', email: '', mobile: '', department: '', year: 1, collegeId: '', collegeName: '', teamName: '', members: [], website: '' })
@@ -46,6 +49,7 @@ function RegistrationDrawer({ event, onClose, onSuccess, onConflict }: { event: 
     const next = [...members]; next[index] = { ...next[index], [field]: value }; setValue('members', next)
   }
   function addMember() {
+    // The registrant occupies one place in the configured maximum team size.
     if (members.length >= (event.maxTeamSize || 0) - 1) return
     setValue('members', [...members, newMember()])
     requestAnimationFrame(() => {
@@ -54,6 +58,7 @@ function RegistrationDrawer({ event, onClose, onSuccess, onConflict }: { event: 
       drawerBody.current?.scrollTo({ top: drawerBody.current.scrollHeight, behavior: 'smooth' })
     })
   }
+  // Applies client-side checks before the backend validates the registration.
   function validate() {
     const next: FieldErrors = {}
     if (!form.fullName.trim()) next.fullName = ['Full name is required.']
@@ -74,6 +79,7 @@ function RegistrationDrawer({ event, onClose, onSuccess, onConflict }: { event: 
     const clientErrors = validate()
     if (Object.keys(clientErrors).length) { setErrors(clientErrors); setMessage('Please correct the highlighted fields.'); return }
     setSending(true); setMessage(''); setErrors({})
+    // Group-only and college-only fields are omitted for event types that do not use them.
     try {
       await registerForEvent(event.id, { ...form, ...(isGroup ? {} : { teamName: undefined, members: undefined }), ...(event.collegeOnly ? { collegeName: undefined } : {}) })
       setSuccess(true); onSuccess()
@@ -115,6 +121,7 @@ export default function EventDetailsPage() {
   useEffect(() => { if (!drawerOpen) registerButton.current?.focus({ preventScroll: true }) }, [drawerOpen])
   if (loading) return <section className="event-detail-page"><div className="events-state">Loading event...</div></section>
   if (error || !event) return <section className="event-detail-page"><div className="events-state events-state-error"><h1>Event not found</h1><p>{error || 'This event is not available.'}</p><Link className="button-outline" to="/events">Back to events</Link></div></section>
+  // The backend-calculated event state controls whether the registration form can be opened.
   const ended = event.registrationState === 'ended'
   const closed = event.registrationState === 'closed'
   const participation = event.participation === 'group' ? `Teams of ${event.minTeamSize}-${event.maxTeamSize}` : 'Individual'

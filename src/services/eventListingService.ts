@@ -1,3 +1,5 @@
+// Public event client; VITE_API_URL overrides the localhost API default and errors retain status/field details.
+// Event data comes from the API; this service does not fall back to static event records.
 export type RegistrationState = 'open' | 'closed' | 'ended'
 
 export type PublicEvent = {
@@ -34,6 +36,7 @@ export class EventListingError extends Error {
 
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
 
+// Sends a public GET/POST request and converts transport or API failures into EventListingError.
 async function request<T>(path: string, init?: RequestInit) {
   let response: Response
   try {
@@ -49,10 +52,12 @@ async function request<T>(path: string, init?: RequestInit) {
   return payload.data as T
 }
 
+// Loads the currently published events from GET /events.
 export function getPublicEvents() {
   return request<PublicEvent[]>('/events')
 }
 
+// Loads one event by its URL-safe identifier.
 export function getPublicEvent(id: string) {
   return request<PublicEvent>(`/events/${encodeURIComponent(id)}`)
 }
@@ -71,6 +76,7 @@ export type RegistrationPayload = {
   website: string
 }
 
+// Submits a registration to the selected event; backend validation errors include field details.
 export function registerForEvent(id: string, payload: RegistrationPayload) {
   return request<{ id: string; status: string }>(`/events/${encodeURIComponent(id)}/registrations`, {
     method: 'POST',

@@ -1,3 +1,4 @@
+// Single supporting sponsor card used by SponsorGrid on /sponsors.
 import { motion } from 'framer-motion'
 import { ExternalLink } from 'lucide-react'
 import type { Sponsor } from '../../data/sponsors'

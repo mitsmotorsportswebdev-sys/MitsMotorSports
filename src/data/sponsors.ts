@@ -1,3 +1,4 @@
+// Runtime content source for /sponsors; activeSponsors filters active records and orders them for display.
 export interface Sponsor {
   id: string
   name: string

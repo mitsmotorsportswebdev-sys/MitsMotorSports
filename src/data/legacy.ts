@@ -1,3 +1,5 @@
+// Runtime fallback for /legacy and seed input for seed-legacy.js.
+// The seed script refuses when Legacy records exist; source edits alone do not update the live database.
 export interface LegacyImage {
   id: string
   imageUrl: string // empty string by default; manual input later

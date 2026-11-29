@@ -1,3 +1,4 @@
+// Renders API project specifications on AethonPage and EBajaPage; unknown icon keys use the engineering icon.
 import { motion } from 'framer-motion'
 import {
   Activity,

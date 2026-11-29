@@ -1,3 +1,5 @@
+// Responsive crew card used by DepartmentSection on project and team routes.
+// Names and long roles are split/fitted to stay within the fixed SVG card design.
 import { Fragment, useId, useState } from "react";
 import "./CrewCard.css";
 
@@ -10,10 +12,12 @@ export type CrewCardProps = {
 };
 
 // shrink text that would overflow: base size scales down past `limit` characters
+// Shrinks labels when their character count exceeds the card's reference width.
 const fit = (text: string, base: number, limit: number) =>
   `calc(var(--u) * ${(base * Math.min(1, limit / Math.max(text.length, 1))).toFixed(1)})`;
 
 // long roles wrap onto two balanced lines; "&" stays on the first line
+// Balances longer role text across two lines while keeping ampersands with the preceding word.
 function roleLines(role: string): string[] {
   if (role.length <= 15) return [role];
   const tokens: string[] = [];
@@ -33,6 +37,7 @@ function roleLines(role: string): string[] {
 }
 
 // one line if it fits, otherwise two lines split where the lengths are most even
+// Splits long names at the word boundary that keeps both lines most even.
 function nameLines(full: string): string[] {
   if (full.length <= 15) return [full];
   const w = full.split(" ");

@@ -1,3 +1,5 @@
+// Serves /events; loads published event summaries from GET /events and links cards to /events/:eventId.
+// Registration state badges come from the API, which determines whether each event is open or closed.
 import { CalendarDays, Clock3, MapPin, RefreshCw, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -16,6 +18,7 @@ function eligibility(years: number[]) {
   return `${sorted.slice(0, -1).map((year) => `${year}${year === 1 ? 'st' : year === 2 ? 'nd' : year === 3 ? 'rd' : 'th'}`).join(', ')} and ${sorted.at(-1)}${sorted.at(-1) === 1 ? 'st' : sorted.at(-1) === 2 ? 'nd' : sorted.at(-1) === 3 ? 'rd' : 'th'} years`
 }
 
+// Falls back to a text placeholder when an event image fails to load.
 function EventImage({ event }: { event: PublicEvent }) {
   const [failed, setFailed] = useState(false)
   return failed ? <div className="events-image-fallback">Image unavailable</div> : <img src={event.image} alt="" onError={() => setFailed(true)} />

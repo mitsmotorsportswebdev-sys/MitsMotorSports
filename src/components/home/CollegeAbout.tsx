@@ -1,3 +1,4 @@
+// Homepage introduction and competition highlights from homeContent in src/data/home.ts.
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'

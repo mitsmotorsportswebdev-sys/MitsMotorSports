@@ -1,3 +1,5 @@
+// Seed input for seed-team.js; frontend imports from this file only use ProjectSpecification as a type.
+// The seed refuses to overwrite existing Aethon/E-Baja projects; editing this file alone does not update the database.
 import aethonImage from '../assets/images/Garage_upscaled.jpg'
 import ebajaImage from '../assets/images/ebaja5.jpg'
 

@@ -1,3 +1,4 @@
+/* Responsive crew-card styling; its geometry scales from a 735 by 900 design space. */
 /* MITS crew card - drawn in a 735 x 900 space, scales with its container width */
 
 /* outer wrapper: shadow lives here so the card's mask can't clip it */

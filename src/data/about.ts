@@ -1,3 +1,4 @@
+// Runtime content source for /about; imported directly by AboutPage.
 import type { LucideIcon } from 'lucide-react'
 
 export type AboutIcon = 'award' | 'expertise' | 'competition' | 'learning'

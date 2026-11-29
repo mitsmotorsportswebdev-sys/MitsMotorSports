@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
+/* ===== Variables and fonts ===== */
 @theme {
     --font-display: "Poppins", sans-serif;
     --font-sans: "Inter", sans-serif;
 }
 
+/* ===== Base ===== */
 :root {
     background: #000;
     color: #fff;
@@ -24,6 +26,7 @@ button, a {
 }
 
 /* The homepage uses the document scroller, so taller sections remain naturally scrollable. */
+/* ===== Page layout and scroll behavior ===== */
 html:has(.home-scroll) {
     scroll-snap-type: y proximity;
     scroll-padding-top: 0;
@@ -33,6 +36,7 @@ html:has(.home-scroll) {
     scroll-snap-stop: normal;
 }
 
+/* ===== Navbar ===== */
 .nav-link {
     padding: 0.65rem 0.85rem;
     border-radius: 0.375rem;
@@ -46,6 +50,7 @@ html:has(.home-scroll) {
     color: #b91c1c;
     background: rgba(127, 29, 29, 0.14);
 }
+/* ===== Shared buttons and controls ===== */
 .button-primary, .button-outline {
     display: inline-flex;
     align-items: center;
@@ -75,6 +80,7 @@ html:has(.home-scroll) {
     color: #000;
     transform: scale(1.04);
 }
+/* ===== Footer ===== */
 .footer-icon {
     display: grid;
     height: 2.75rem;
@@ -117,6 +123,8 @@ html:has(.home-scroll) {
 .footer-icon-linkedin {
     background: #0a66c2;
 }
+/* ===== Shared visual components ===== */
+/* Place the decorative canvas layer behind content without intercepting interaction. */
 .topography-background {
     position: fixed;
     inset: 0;
@@ -127,6 +135,7 @@ html:has(.home-scroll) {
     pointer-events: none;
     contain: strict;
 }
+/* ===== Homepage ===== */
 .home-kicker {
     color: #ef4444;
     font-family: "Poppins", sans-serif;
@@ -182,6 +191,7 @@ html:has(.home-scroll) {
     text-transform: uppercase;
 }
 
+/* ===== About page ===== */
 .about-page {
     background-image:
         linear-gradient(135deg, rgba(127, 29, 29, 0.11), transparent 30%),
@@ -191,6 +201,7 @@ html:has(.home-scroll) {
         rgba(255, 255, 255, 0.018) 120px 121px
     );
 }
+/* Keep the dotted texture behind the page content while the rails remain decorative overlays. */
 .about-page::after {
     position: absolute;
     inset: 0;
@@ -320,6 +331,7 @@ html:has(.home-scroll) {
         opacity: 0.4;
     }
 }
+/* ===== Reduced-motion and utility styles ===== */
 @media (prefers-reduced-motion: reduce) {
     .about-image-placeholder::after {
         transition: none;
@@ -347,6 +359,7 @@ html:has(.home-scroll) {
         animation: none;
     }
 }
+/* Keeps the custom scrollbar visible against the dark site background. */
 ::-webkit-scrollbar {
     width: 8px;
 }

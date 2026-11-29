@@ -1,3 +1,4 @@
+// Shared project overview used by AethonPage and EBajaPage; stats are omitted when none are supplied.
 import { motion } from 'framer-motion'
 import { Image as ImageIcon } from 'lucide-react'
 

@@ -1,3 +1,4 @@
+// Serves /; composes the hero, college introduction, and featured projects from local homepage content.
 import { motion } from 'framer-motion'
 import CollegeAbout from '../components/home/CollegeAbout'
 import Hero from '../components/home/Hero'

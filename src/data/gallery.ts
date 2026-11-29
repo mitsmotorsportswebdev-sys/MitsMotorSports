@@ -1,3 +1,5 @@
+// Runtime category labels for /gallery; galleryItems are seed input, not a page data fallback.
+// Seeded cards are skipped when their program/number exists; editing this file alone does not update the database.
 export type GalleryCategoryId = 'gkdc' | 'fkdc' | 'baja'
 
 export interface GalleryCategory {

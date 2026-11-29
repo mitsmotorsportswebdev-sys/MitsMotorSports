@@ -1,3 +1,4 @@
+// Responsive grid of supporting sponsors used by SponsorsPage.
 import { motion } from 'framer-motion'
 import type { Sponsor } from '../../data/sponsors'
 import SponsorCard from './SponsorCard'

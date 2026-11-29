@@ -1,3 +1,4 @@
+// Serves the reserved /contact and /join-us routes until their pages are implemented.
 import { Link } from 'react-router-dom'
 
 export default function PagePlaceholder() {

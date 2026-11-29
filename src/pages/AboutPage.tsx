@@ -1,3 +1,4 @@
+// Serves /about; renders local aboutContent from src/data/about.ts.
 import { useEffect } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Award, ExternalLink, GraduationCap, Target, Wrench } from 'lucide-react'

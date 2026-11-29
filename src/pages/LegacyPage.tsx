@@ -1,3 +1,5 @@
+// Serves /legacy; loads GET /legacy and falls back to active local legacyEntries when the request fails.
+// API photos preserve response order; fallback entries and active images are sorted by displayOrder.
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Award, ArrowDown, CalendarDays, Image as ImageIcon, MapPin, Trophy } from 'lucide-react'
@@ -17,6 +19,7 @@ type LegacyApiEntry = {
 
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
 
+// Maps backend photo slots into the display model without reordering them.
 function mapApiEntry(entry: LegacyApiEntry): LegacyEntry {
   return {
     id: entry.id,
@@ -79,6 +82,7 @@ function LegacyImageSlot({ image, competition }: { image: LegacyImage; competiti
   )
 }
 
+// Sorts active archive photos so displayed slot numbers follow displayOrder.
 function LegacyEntryCard({ entry, index }: { entry: LegacyEntry; index: number }) {
   const images = entry.images.filter((image) => image.active).sort((a, b) => a.displayOrder - b.displayOrder)
 
@@ -121,6 +125,7 @@ export default function LegacyPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Falls back only when loading fails; a successful empty API response stays empty.
     getLegacyEntries()
       .then(setEntries)
       .catch(() => setEntries(legacyEntries.filter((entry) => entry.active).sort((a, b) => a.displayOrder - b.displayOrder)))

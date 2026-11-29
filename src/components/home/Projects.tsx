@@ -1,3 +1,4 @@
+// Shared featured projects section used on / and /projects; reads homeContent.projects.
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'

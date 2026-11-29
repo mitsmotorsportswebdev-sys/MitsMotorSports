@@ -1,3 +1,5 @@
+// Shared public background: draws animated topographic contour lines on canvas behind page content.
+// Animation pauses for reduced motion and hidden tabs, resizes with the viewport, and coarsens the grid when drawing is slow.
 import { useEffect, useRef } from "react";
 import "./TopoBackground.css";
 import "./TopoBackground.css";
@@ -70,6 +72,7 @@ for (let i = 0; i < LEVEL_COUNT; i++) {
 export default function TopoBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // Keeps canvas allocation and animation listeners scoped to this mounted background.
   useEffect(() => {
     const canvasElement = canvasRef.current;
     if (!canvasElement) return;

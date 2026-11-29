@@ -1,3 +1,5 @@
+// Declares public routes under SiteLayout and protected admin routes under ProtectedRoute/AdminLayout.
+// ScrollManager handles route navigation scroll behavior; routes are eagerly imported rather than lazy-loaded.
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AdminLayout from './admin/components/AdminLayout'
 import ProtectedRoute from './admin/components/ProtectedRoute'

@@ -1,3 +1,5 @@
+// Serves /projects/ebaja; loads GET /projects/ebaja and maps the response for shared project components.
+// Uses default department labels when the API has no groups and omits departments with no members.
 import { Helmet } from 'react-helmet-async'
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'

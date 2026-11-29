@@ -1,3 +1,4 @@
+// Renders one engineering focus section on the Aethon and E-Baja project pages.
 import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
 

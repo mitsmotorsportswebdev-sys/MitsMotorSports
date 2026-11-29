@@ -1,3 +1,4 @@
+// Featured sponsor presentation used by SponsorsPage; website links wrap the card only when a URL exists.
 import { motion } from 'framer-motion'
 import { ArrowUpRight, ExternalLink } from 'lucide-react'
 import type { Sponsor } from '../../data/sponsors'

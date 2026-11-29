@@ -1,3 +1,5 @@
+// Public project client; VITE_API_URL overrides the localhost API default, and relative image URLs use its origin.
+// API failures are surfaced as ProjectServiceError; this service does not fall back to static project records.
 export type ApiProjectMember = {
   id: string
   name: string
@@ -147,8 +149,10 @@ function toAbsoluteImageUrl(url?: string | null): string {
   return url
 }
 
+// Exposes the same API-origin resolution for image URLs used by public project content.
 export const resolveProjectImageUrl = toAbsoluteImageUrl
 
+// Loads one project from GET /projects/:slug and reports transport or response errors.
 export async function getPublicProject(slug: string): Promise<ApiProject> {
   let response: Response
   try {
@@ -170,6 +174,7 @@ export async function getPublicProject(slug: string): Promise<ApiProject> {
   return payload.data
 }
 
+// Adapts the backend project/groups shape to the fields consumed by project page components.
 export function mapProjectResponse(api: ApiProject): MappedProject {
   const team = (api.groups || []).flatMap((group) =>
     (group.members || []).map((member, index) => ({

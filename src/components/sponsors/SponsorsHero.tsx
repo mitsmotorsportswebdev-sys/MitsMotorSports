@@ -1,3 +1,4 @@
+// Introductory heading used at the top of SponsorsPage.
 import { motion } from 'framer-motion'
 
 export default function SponsorsHero() {
