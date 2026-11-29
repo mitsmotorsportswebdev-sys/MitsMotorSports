@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarDays, FolderKanban, History, LayoutDashboard, LockKeyhole, LogOut, Menu, PanelLeftClose, UsersRound, X } from 'lucide-react'
+import { CalendarDays, FolderKanban, GraduationCap, History, Image, LayoutDashboard, LockKeyhole, LogOut, Menu, PanelLeftClose, UsersRound, X } from 'lucide-react'
 import { clearAuth, getUser } from '../services/auth'
 import '../styles/admin.css'
 
@@ -9,8 +9,9 @@ const navigation = [
   { label: 'Events', path: '/admin/events', icon: CalendarDays },
   { label: 'Projects', path: '/admin/projects', icon: FolderKanban },
   { label: 'Team', path: '/admin/team', icon: UsersRound },
-  { label: 'Alumni', path: '/admin/alumni', icon: UsersRound },
+  { label: 'Alumni', path: '/admin/alumni', icon: GraduationCap },
   { label: 'Legacy', path: '/admin/legacy', icon: History },
+  { label: 'Gallery', path: '/admin/gallery', icon: Image },
   { label: 'Security', path: '/admin/security', icon: LockKeyhole },
 ]
 
@@ -20,6 +21,11 @@ export default function AdminLayout() {
   const location = useLocation()
   const user = getUser()
   const current = navigation.find((item) => item.end ? location.pathname === item.path : location.pathname.startsWith(item.path))
+
+  useEffect(() => {
+    document.documentElement.classList.add('admin-active')
+    return () => document.documentElement.classList.remove('admin-active')
+  }, [])
 
   function logout() {
     clearAuth()

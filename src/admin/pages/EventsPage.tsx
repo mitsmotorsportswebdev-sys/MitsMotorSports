@@ -41,7 +41,7 @@ export default function EventsPage() {
   }
 
   return <section className="admin-page">
-    <div className="admin-page-heading"><div><p className="admin-kicker">EVENTS</p><h2>Event management</h2></div><Link className="admin-button admin-button-primary" to="/admin/events/new">New event</Link></div>
+    <div className="admin-page-heading"><div><p className="admin-eyebrow">CONTENT / EVENTS</p><h2>Event management</h2></div><Link className="admin-button admin-button-primary" to="/admin/events/new">New event</Link></div>
     {error && <div className="admin-alert admin-alert-error">{error}</div>}
     {loading ? <div className="admin-state">Loading events...</div> : events.length === 0 ? <div className="admin-state">No events yet.</div> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Event</th><th>Date</th><th>Venue</th><th>State</th><th>Seats</th><th>Entries</th><th>Pending</th><th>Actions</th></tr></thead><tbody>{events.map((event) => {
       const id = eventId(event); const state = event.published === false ? 'unpublished' : (event.registrationState || 'closed')

@@ -63,12 +63,15 @@ export interface Sponsor {
 }
 
 export interface GalleryItem {
-  _id: string
+  id: string
+  program: 'gkdc' | 'fkdc' | 'baja'
+  number: number
   title: string
   description: string
-  image?: ImageAsset
-  isPublished: boolean
-  order: number
+  caption?: string | null
+  year?: number | null
+  photos: string[]
+  published: boolean
 }
 
 export interface LegacyAchievement {

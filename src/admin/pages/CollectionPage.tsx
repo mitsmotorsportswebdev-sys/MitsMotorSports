@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react'
 import { ImageOff, LoaderCircle } from 'lucide-react'
 import { adminApi, ApiError } from '../services/api'
-import type { GalleryItem, LegacyItem, Sponsor, TeamMember } from '../types'
+import type { LegacyItem, Sponsor, TeamMember } from '../types'
 
 const config = {
   team: { title: 'Team roster', eyebrow: 'PEOPLE / TEAM', description: 'The public team roster currently available to the site.', load: adminApi.getTeam },
   alumni: { title: 'Alumni archive', eyebrow: 'PEOPLE / ALUMNI', description: 'The API currently returns an empty alumni collection.', load: adminApi.getAlumni },
   sponsors: { title: 'Sponsor book', eyebrow: 'PARTNERS / SPONSORS', description: 'Published partner records currently available to the site.', load: adminApi.getSponsors },
-  gallery: { title: 'Gallery', eyebrow: 'MEDIA / GALLERY', description: 'Published visual records currently available to the site.', load: adminApi.getGallery },
   legacy: { title: 'Legacy archive', eyebrow: 'HISTORY / LEGACY', description: 'Published legacy records currently available to the site.', load: adminApi.getLegacy },
 } as const
 
 type CollectionKey = keyof typeof config
-type Item = TeamMember | Sponsor | GalleryItem | LegacyItem | unknown
+type Item = TeamMember | Sponsor | LegacyItem | unknown
 
 export default function CollectionPage({ kind }: { kind: CollectionKey }) {
   const page = config[kind]
