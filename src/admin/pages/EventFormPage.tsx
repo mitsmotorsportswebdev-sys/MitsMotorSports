@@ -1,17 +1,23 @@
+// Serves /admin/events/new and /admin/events/:id/edit; uses GET /admin/events/:id, GET registrations, and event POST/PATCH endpoints.
+// Registration-dependent participation and college-only settings are disabled once registrations exist.
 import { FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, adminApi } from '../services/api'
 
 type FormState = { title: string; description: string; image: string; eventDate: string; time: string; venue: string; allowedYears: number[]; seatLimit: number; closingAt: string; published: boolean; participation: 'individual' | 'group'; minTeamSize?: number; maxTeamSize?: number; collegeOnly: boolean }
 const initial: FormState = { title: '', description: '', image: '', eventDate: '', time: '', venue: '', allowedYears: [1, 2, 3, 4], seatLimit: 50, closingAt: '', published: false, participation: 'individual', minTeamSize: 2, maxTeamSize: 4, collegeOnly: true }
+// Converts the stored timestamp to the browser's datetime-local input format.
 const toInputDate = (value?: string) => value ? new Date(value).toISOString().slice(0, 16) : ''
+// Displays the selected closing timestamp in the timezone used by event operations.
 const indiaTime = (value: string) => value ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(value)) : ''
 
 export default function EventFormPage() {
   const { id } = useParams(); const navigate = useNavigate()
   const [form, setForm] = useState<FormState>(initial); const [errors, setErrors] = useState<Record<string, string[]>>({}); const [error, setError] = useState(''); const [loading, setLoading] = useState(Boolean(id)); const [saving, setSaving] = useState(false); const [hasRegistrations, setHasRegistrations] = useState(false)
+  // Existing registrations lock settings that would change how those registrations are interpreted.
   useEffect(() => { if (!id) return; void (async () => { try { const event = await adminApi.getEvent(id); setForm({ ...initial, ...event, allowedYears: event.allowedYears || [], closingAt: toInputDate(event.closingAt) }); const registrations = await adminApi.getRegistrations(id); setHasRegistrations(registrations.length > 0) } catch (err) { setError(err instanceof ApiError ? err.message : 'Unable to load the event.') } finally { setLoading(false) } })() }, [id])
   function update<K extends keyof FormState>(key: K, value: FormState[K]) { setForm((current) => ({ ...current, [key]: value })); setErrors((current) => ({ ...current, [key]: [] })) }
+  // Omits group-only limits for individual events and forwards backend field errors to their inputs.
   async function save(event: FormEvent) { event.preventDefault(); setSaving(true); setError(''); setErrors({}); const payload = { ...form, closingAt: new Date(form.closingAt).toISOString(), ...(form.participation === 'individual' ? { minTeamSize: undefined, maxTeamSize: undefined } : {}) }; try { if (id) await adminApi.updateEvent(id, payload); else await adminApi.createEvent(payload); navigate('/admin/events') } catch (err) { if (err instanceof ApiError) { setError(err.message); setErrors(err.fields || {}) } else setError('Unable to save the event.') } finally { setSaving(false) } }
   if (loading) return <div className="admin-state">Loading event...</div>
   return <section className="admin-page"><div className="admin-page-heading"><div><h2>{id ? 'Edit event' : 'New event'}</h2></div><Link className="admin-button admin-button-secondary" to="/admin/events">Cancel</Link></div>{error && <div className="admin-alert admin-alert-error">{error}</div>}<form className="admin-form" onSubmit={(event) => void save(event)}>

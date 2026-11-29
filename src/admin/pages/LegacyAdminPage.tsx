@@ -1,3 +1,5 @@
+// Serves /admin/legacy; uses the Legacy entry and fixed photo-slot admin endpoints.
+// Each entry has three photo slots, and achievements are capped at ten.
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 import { ArrowLeft, ImagePlus, LoaderCircle, Plus, Save, Trash2, Upload, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -7,6 +9,7 @@ import type { LegacyAchievement, LegacyItem, LegacyPhoto } from '../types'
 type Draft = Omit<LegacyItem, 'id' | 'createdAt' | 'updatedAt' | 'photos'> & { photos: LegacyPhoto[] }
 
 const emptyPhoto = (): LegacyPhoto => ({ imageUrl: null, alt: '', caption: '' })
+// Creates a new entry with the fixed number of empty photo slots required by the backend.
 const emptyDraft = (): Draft => ({ year: new Date().getFullYear(), season: '', competition: '', location: '', result: '', achievements: [], visible: true, photos: [emptyPhoto(), emptyPhoto(), emptyPhoto()] })
 const errorMessage = (error: unknown) => error instanceof ApiError ? error.message : 'Unable to complete the request.'
 
@@ -14,6 +17,7 @@ function FieldErrors({ errors, field }: { errors: Record<string, string[]>; fiel
   return <>{errors[field]?.map((message) => <small className="admin-field-error" key={message}>{message}</small>)}</>
 }
 
+// Copies server data into editable state and resolves relative image URLs for preview.
 function toDraft(entry: LegacyItem): Draft {
   return { year: entry.year, season: entry.season || '', competition: entry.competition, location: entry.location || '', result: entry.result || '', achievements: entry.achievements.map((item) => ({ ...item })), visible: entry.visible, photos: entry.photos.map((photo) => ({ ...photo, imageUrl: photo.imageUrl ? resolveImageUrl(photo.imageUrl) : null })) }
 }
@@ -40,6 +44,7 @@ export default function LegacyAdminPage() {
   function updateAchievement(index: number, value: Partial<LegacyAchievement>) { if (!draft) return; updateDraft('achievements', draft.achievements.map((item, itemIndex) => itemIndex === index ? { ...item, ...value } : item)) }
   function updatePhoto(index: number, value: Partial<LegacyPhoto>) { if (!draft) return; updateDraft('photos', draft.photos.map((item, itemIndex) => itemIndex === index ? { ...item, ...value } : item)) }
 
+  // Creates an entry before photo uploads because the upload endpoint requires its persisted id.
   async function save(event: FormEvent) {
     event.preventDefault()
     if (!draft) return
@@ -60,6 +65,7 @@ export default function LegacyAdminPage() {
     if (!window.confirm(`Delete ${entry.competition}? This also removes its photos.`)) return
     try { await adminApi.deleteLegacy(entry.id); setEntries((current) => current.filter((item) => item.id !== entry.id)); if (editingId === entry.id) { setEditingId(null); setDraft(null) } } catch (requestError) { setError(errorMessage(requestError)) }
   }
+  // The browser enforces the supported formats and 400 KB cap before sending a slot upload.
   async function choosePhoto(index: number, event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file || !editingId) return
@@ -82,6 +88,7 @@ export default function LegacyAdminPage() {
   </section>
 }
 
+// Keeps the three photo slots and achievement editing tied to the same entry draft.
 function LegacyForm({ draft, editingId, saving, busyPhoto, error, errors, updateDraft, updateAchievement, updatePhoto, save, choosePhoto, removePhoto, onCancel }: { draft: Draft; editingId: string | null; saving: boolean; busyPhoto: number | null; error: string; errors: Record<string, string[]>; updateDraft: <K extends keyof Draft>(key: K, value: Draft[K]) => void; updateAchievement: (index: number, value: Partial<LegacyAchievement>) => void; updatePhoto: (index: number, value: Partial<LegacyPhoto>) => void; save: (event: FormEvent) => void; choosePhoto: (index: number, event: ChangeEvent<HTMLInputElement>) => void; removePhoto: (index: number) => void; onCancel: () => void }) {
   return <section className="admin-page">
     <div className="admin-page-heading"><div><Link to="/admin/legacy" className="admin-back-link"><ArrowLeft size={14} /> Legacy archive</Link><h2>{editingId ? 'Edit legacy entry' : 'Add legacy entry'}</h2></div></div>

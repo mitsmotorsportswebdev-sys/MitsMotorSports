@@ -1,3 +1,5 @@
+// Serves /admin/projects; lists editable projects and obtains each project's visible member count.
+// Team and Alumni are omitted because they have dedicated admin routes.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, adminApi, type AdminProjectSummary } from '../services/api'

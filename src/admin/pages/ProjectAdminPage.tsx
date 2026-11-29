@@ -1,3 +1,6 @@
+// Serves project slugs plus the fixed Team and Alumni routes through one editor.
+// The Team/Alumni slug checks enable crew-only mode and hide Details; Alumni roles may be blank.
+// Uses project/group/member and image-upload admin endpoints.
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, adminApi, resolveImageUrl, type AdminGroup, type AdminMember, type AdminProject } from '../services/api'
@@ -10,6 +13,7 @@ type MemberDraft = { id?: string; name: string; role: string; extras: string; vi
 function errorMessage(err: unknown) { return err instanceof ApiError ? err.message : 'Unable to complete the request.' }
 function cloneDraft(project: AdminProject): Draft { return { title: project.title, tagline: project.tagline, overview: project.overview, stats: project.stats || [], specs: project.specs || [], sections: project.sections || [] } }
 
+// Reduces oversized uploads and encodes project/member photos as JPEG below the upload size limit.
 async function preparePhoto(file: File, maxSide: number) {
   if (!file.type.startsWith('image/')) throw new Error('Choose an image file.')
   const source = await createImageBitmap(file)
@@ -42,6 +46,7 @@ export default function ProjectAdminPage({ fixedSlug }: { fixedSlug?: string }) 
   const [memberModal, setMemberModal] = useState<MemberDraft | null>(null); const [memberErrors, setMemberErrors] = useState<Record<string, string[]>>({}); const [photoBusy, setPhotoBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
+  // Normalizes Alumni image URLs because its stored values may be relative to the API origin.
   async function load() {
     try {
       const value = await adminApi.getAdminProject(slug)
@@ -65,6 +70,7 @@ export default function ProjectAdminPage({ fixedSlug }: { fixedSlug?: string }) 
     try { const updated = await adminApi.updateAdminProject(slug, draft); setProject((current) => current ? { ...current, ...updated } : updated); setDraft(cloneDraft(updated)) } catch (err) { setError(errorMessage(err)); if (err instanceof ApiError) setErrors(err.fields || {}) } finally { setSaving(false) }
   }
   async function action(work: () => Promise<unknown>) { setError(''); try { await work(); await load() } catch (err) { setError(errorMessage(err)) } }
+  // Preserves backend rejection details when an occupied section cannot be deleted.
   async function deleteGroup(groupId: string) {
     setError('')
     try {
@@ -79,6 +85,7 @@ export default function ProjectAdminPage({ fixedSlug }: { fixedSlug?: string }) 
   async function hero(file: File) { setPhotoBusy(true); setError(''); try { const prepared = await preparePhoto(file, 1600); await adminApi.uploadProjectHero(slug, prepared); await load() } catch (err) { setError(errorMessage(err)) } finally { setPhotoBusy(false) } }
   async function removeHero() { if (!window.confirm('Remove the hero photo?')) return; await action(() => adminApi.deleteProjectHero(slug)) }
   function openMember(member?: AdminMember, groupId = groups[0]?.id) { setMemberErrors({}); setMemberModal(member ? { id: member.id, name: member.name, role: member.role || '', extras: member.extras || '', visible: member.visible, groupId: member.groupId || groupId, imageUrl: member.imageUrl } : { name: '', role: isAlumni ? '' : 'Team Member', extras: '', visible: true, groupId, imageUrl: null }) }
+  // Omits blank Alumni roles while retaining the required role field for other crew members.
   async function saveMember(event: FormEvent) {
     event.preventDefault(); if (!memberModal) return
     setPhotoBusy(true); setError(''); setMemberErrors({})
@@ -143,9 +150,13 @@ export default function ProjectAdminPage({ fixedSlug }: { fixedSlug?: string }) 
   </section>
 }
 
+// Swaps an adjacent row while leaving rows at either end unchanged.
 function swap<T>(rows: T[], index: number, direction: 'up' | 'down') { const target = index + (direction === 'up' ? -1 : 1); if (target < 0 || target >= rows.length) return rows; const copy = [...rows]; [copy[index], copy[target]] = [copy[target], copy[index]]; return copy }
+// Shared hero/member photo control; preparation and upload are handled by the parent editor.
 function PhotoEditor({ label, imageUrl, busy, onFile, onRemove, fileRef }: { label: string; imageUrl: string | null; busy: boolean; onFile: (file: File) => void; onRemove: () => void; fileRef: React.RefObject<HTMLInputElement | null> }) { return <div className="team-photo-editor"><strong>{label}</strong>{imageUrl && <img src={imageUrl} alt={`${label} preview`} />}{!imageUrl && <span>No photo</span>}<input ref={fileRef} type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) onFile(file) }} disabled={busy} />{imageUrl && <button type="button" onClick={onRemove} disabled={busy}>Remove photo</button>}{busy && <small>Uploading...</small>}</div> }
+// Edits project stats/spec rows and optionally allows moving rows within their list.
 function EditableRows({ title, rows, fields, iconNames, onChange, onMove, onAdd, onRemove }: { title: string; rows: Array<Record<string, string>>; fields: string[]; iconNames?: string[]; onChange: (index: number, value: Record<string, string>) => void; onMove?: (index: number, direction: 'up' | 'down') => void; onAdd: () => void; onRemove: (index: number) => void }) { return <fieldset><legend>{title}</legend>{rows.map((row, index) => <div className="team-edit-row" key={index}>{fields.map((field) => field === 'icon' && iconNames ? <select key={field} value={iconNames.includes(row[field]) ? row[field] : ''} onChange={(event) => onChange(index, { [field]: event.target.value })}><option value="">Choose icon</option>{!iconNames.includes(row[field]) && row[field] && <option value={row[field]}>{row[field]} (existing)</option>}{iconNames.map((icon) => <option key={icon} value={icon}>{icon}</option>)}</select> : <input key={field} placeholder={field} value={row[field] || ''} onChange={(event) => onChange(index, { [field]: event.target.value })} />)}{onMove && <><button type="button" disabled={index === 0} onClick={() => onMove(index, 'up')}>Up</button><button type="button" disabled={index === rows.length - 1} onClick={() => onMove(index, 'down')}>Down</button></>}<button type="button" onClick={() => onRemove(index)}>Remove</button></div>)}<button type="button" className="admin-button admin-button-secondary" onClick={onAdd}>Add {title.slice(0, -1).toLowerCase()}</button></fieldset> }
+// Edits structured project sections and their independently managed bullet lists.
 function SectionEditor({ sections, onChange }: { sections: Array<{ title: string; description: string; bullets: string[] }>; onChange: (sections: Array<{ title: string; description: string; bullets: string[] }>) => void }) {
   return <fieldset>
     <legend>Engineering sections</legend>

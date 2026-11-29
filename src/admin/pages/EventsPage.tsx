@@ -1,3 +1,5 @@
+// Serves /admin/events; uses the admin event list, delete, and registration-toggle endpoints.
+// The badge distinguishes unpublished events from the registration state supplied by the backend.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, adminApi } from '../services/api'
@@ -17,6 +19,7 @@ type EventRow = {
   registrationOpen?: boolean
 }
 
+// Supports either identifier shape returned by the event API.
 function eventId(event: EventRow) { return event._id || event.id || '' }
 
 export default function EventsPage() {
@@ -30,10 +33,12 @@ export default function EventsPage() {
   }
   useEffect(() => { void load() }, [])
 
+  // Deletes the event and its registrations only after explicit confirmation.
   async function remove(event: EventRow) {
     if (!window.confirm(`Delete "${event.title}"? This also removes its registrations.`)) return
     try { await adminApi.deleteEvent(eventId(event)); await load() } catch (err) { setError(err instanceof ApiError ? err.message : 'Unable to delete the event.') }
   }
+  // Confirms manual registration state changes before updating the event.
   async function toggleRegistration(event: EventRow) {
     const open = event.registrationOpen !== false
     if (!window.confirm(`${open ? 'Close' : 'Reopen'} registrations for "${event.title}"?`)) return

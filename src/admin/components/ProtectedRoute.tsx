@@ -1,3 +1,5 @@
+// Guards protected /admin routes by checking the stored user and validating the session with GET /admin/session.
+// An invalid session is not rendered; the API client clears it and redirects to login on an authenticated 401.
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { adminApi } from '../services/api'
@@ -14,6 +16,7 @@ export default function ProtectedRoute() {
       setChecking(false)
       return
     }
+    // A cached user is only a hint; the backend session endpoint decides whether it remains valid.
     adminApi.getSession().then(() => setValid(true)).catch(() => setValid(false)).finally(() => setChecking(false))
   }, [user?.id])
 

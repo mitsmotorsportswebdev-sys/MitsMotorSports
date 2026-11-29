@@ -1,9 +1,12 @@
+// Shared shell for protected /admin routes; navigation links map directly to their admin routes.
+// The admin-active class is scoped to this shell so only admin pages reserve a stable scrollbar gutter.
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CalendarDays, FolderKanban, GraduationCap, History, Image, LayoutDashboard, LockKeyhole, LogOut, Menu, PanelLeftClose, UsersRound, X } from 'lucide-react'
 import { clearAuth, getUser } from '../services/auth'
 import '../styles/admin.css'
 
+// Each sidebar path is also the destination used to resolve the current header label.
 const navigation = [
   { label: 'Overview', path: '/admin', icon: LayoutDashboard, end: true },
   { label: 'Events', path: '/admin/events', icon: CalendarDays },
@@ -23,10 +26,12 @@ export default function AdminLayout() {
   const current = navigation.find((item) => item.end ? location.pathname === item.path : location.pathname.startsWith(item.path))
 
   useEffect(() => {
+    // Keep the scrollbar gutter stable while the admin layout is mounted, without affecting public pages.
     document.documentElement.classList.add('admin-active')
     return () => document.documentElement.classList.remove('admin-active')
   }, [])
 
+  // Clears the session before returning the user to the login route.
   function logout() {
     clearAuth()
     navigate('/admin/login', { replace: true })

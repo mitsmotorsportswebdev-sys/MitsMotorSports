@@ -1,3 +1,4 @@
+/* ===== Layout and sidebar ===== */
 .admin-shell {
     min-height: 100vh;
     background: #f4f4f4;
@@ -120,6 +121,7 @@
 .admin-logout:hover {
     color: #fff;
 }
+/* ===== Header and page layout ===== */
 .admin-main {
     flex: 1;
     min-width: 0;
@@ -172,6 +174,7 @@
     margin: 0;
     font-size: 13px;
 }
+/* ===== Dashboard cards ===== */
 .admin-stat-grid {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -253,6 +256,7 @@
 .admin-action-list a:hover {
     color: #b91c1c;
 }
+/* ===== Buttons and notices ===== */
 .admin-button, .admin-submit {
     border: 0;
     background: #7f1d1d;
@@ -290,6 +294,7 @@
     font-size: 12px;
     margin-bottom: 18px;
 }
+/* ===== Forms and inputs ===== */
 .admin-editor {
     display: grid;
     grid-template-columns: 1.4fr 0.6fr;
@@ -346,6 +351,7 @@
     justify-content: space-between;
     margin-bottom: 22px;
 }
+/* ===== Image upload and previews ===== */
 .admin-uploader {
     margin-top: 7px;
 }
@@ -402,6 +408,7 @@
     align-items: center;
     gap: 6px;
 }
+/* ===== Loading states ===== */
 .admin-loading {
     display: flex;
     align-items: center;
@@ -420,6 +427,7 @@
     }
 }
 
+    /* ===== Page controls and legacy form ===== */
     .admin-page {
         color: #dce4e1;
     }
@@ -457,6 +465,7 @@
         background: #b91c1c;
         color: #fff;
     }
+    /* ===== Legacy ===== */
     .legacy-fieldset {
         grid-column: 1 / -1;
         display: block;
@@ -565,6 +574,7 @@
         background: #111817;
     }
     .admin-form > label,
+    /* Applies to every fieldset directly inside an admin form; Legacy photo fieldsets need their own layout overrides below. */
     .admin-form > fieldset {
         min-width: 0;
     }
@@ -654,6 +664,7 @@
         border: 1px solid #2e3835;
         object-fit: cover;
     }
+    /* ===== Tables and status badges ===== */
     .admin-table-wrap {
         overflow-x: auto;
         border: 1px solid #2e3835;
@@ -766,6 +777,7 @@
         color: #8b9692;
         font-size: 11px;
     }
+    /* ===== Modals ===== */
     .admin-modal {
         position: fixed;
         inset: 0;
@@ -792,6 +804,7 @@
     .admin-modal-card .admin-actions {
         justify-content: flex-end;
     }
+/* ===== Content cards and editors ===== */
 .admin-card-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -876,6 +889,7 @@
 .admin-form-modal h3 {
     margin-bottom: 25px;
 }
+/* ===== Events ===== */
 .events-admin-page .admin-page-intro {
     margin-bottom: 22px;
 }
@@ -1118,6 +1132,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
+/* ===== Login and account security ===== */
 .admin-login-page {
     min-height: 100vh;
     background: #000;
@@ -1278,6 +1293,7 @@
     opacity: 0.75;
     margin-top: 27px;
 }
+/* ===== Responsive admin navigation and layouts ===== */
 .admin-mobile-toggle, .admin-close-button, .admin-collapse {
     display: none;
 }
@@ -1444,10 +1460,12 @@
         right: 15px;
     }
 }
+/* The layout toggles this class only while admin routes are mounted. */
 html.admin-active {
     scrollbar-gutter: stable;
 }
 
+/* ===== Admin theme overrides ===== */
 /* Admin surfaces reuse the public site's black, red, Inter, and Poppins system. */
 .admin-shell {
     background: #000;
@@ -1672,6 +1690,8 @@ html.admin-active {
         width: 110px;
     }
 }
+/* ===== Projects and crew ===== */
 .team-project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}.team-project-card{overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#111}.team-project-card img,.team-project-placeholder{display:block;width:100%;height:170px;object-fit:cover}.team-project-placeholder{display:grid;place-items:center;color:#999;background:#202020}.team-project-card-body{display:grid;gap:.7rem;padding:1rem}.team-project-card-body h3{margin:0}.team-project-card-body p{margin:0;color:#aaa}.team-project-card-body small{color:#999}.admin-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.12)}.admin-tabs button{border:0;background:none;color:#aaa;padding:.75rem 1rem;cursor:pointer}.admin-tabs button.is-active{color:#fff;border-bottom:2px solid #d22}.team-photo-editor{display:grid;gap:.75rem;padding:1rem;border:1px solid rgba(255,255,255,.12)}.team-photo-editor img{width:min(100%,420px);max-height:260px;object-fit:contain}.team-edit-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem;margin:.5rem 0}.team-section-editor{display:grid;gap:.5rem;padding:1rem;margin:.75rem 0;background:rgba(255,255,255,.03)}.team-group{margin:1rem 0;border:1px solid rgba(255,255,255,.12)}.team-group-header{display:flex;flex-wrap:wrap;gap:.5rem;padding:.75rem;background:rgba(255,255,255,.05)}.team-group-header input{flex:1;min-width:160px}.team-member-row{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.75rem;border-top:1px solid rgba(255,255,255,.08)}.team-member-row img,.team-member-placeholder{width:48px;height:48px;object-fit:cover;display:grid;place-items:center;background:#222;color:#999;font-size:.65rem}.team-member-row>div:nth-child(2){display:grid;min-width:140px;flex:1}.team-member-row span,.team-member-row small{color:#aaa}.team-member-row b{color:#f0a}.admin-modal-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:1rem;background:rgba(0,0,0,.75)}.admin-modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#151515;padding:1.25rem}.admin-back-link{color:#aaa}.team-crew-editor button,.team-group-header button,.team-member-row button{cursor:pointer}
+/* ===== Gallery ===== */
 .gallery-list{display:grid;gap:12px}.gallery-list-card{display:flex;align-items:center;gap:16px;min-width:0;padding:14px;background:#111;border:1px solid #e0e5e2}.gallery-list-thumb{width:82px;height:62px;flex:none;display:grid;place-items:center;background:#222;color:#888;overflow:hidden}.gallery-list-thumb img{width:100%;height:100%;object-fit:cover}.gallery-list-content{flex:1;min-width:0}.gallery-list-content strong{color:#b91c1c;letter-spacing:.12em}.gallery-list-content h3{margin:3px 0;font:600 16px "Poppins",sans-serif}.gallery-list-content p,.gallery-list-content small{margin:0;color:#7a8580;font-size:12px}.gallery-list-card>.admin-actions{flex-wrap:wrap;justify-content:flex-end}.gallery-form{max-width:760px}.gallery-form label span{color:#89938f;font-weight:400}.gallery-form label small{display:block;color:#78827e;font-size:11px;margin-top:4px}.gallery-photo-fieldset{min-width:0;overflow:hidden}.gallery-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.gallery-photo-slot{position:relative;min-width:0;background:#222;border:1px solid #39403e;padding:8px}.gallery-photo-slot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.gallery-cover-badge{position:absolute;top:14px;left:14px;background:#b91c1c;color:white;padding:3px 6px;font-size:10px;text-transform:uppercase}.gallery-photo-add{min-height:130px;display:grid;place-items:center;align-content:center;gap:8px;border:1px dashed #737d78;color:#aab3af;cursor:pointer;text-align:center}.gallery-photo-add input{display:none}.gallery-photo-slot .admin-actions{margin-top:8px}.gallery-photo-slot .admin-button{max-width:100%;overflow:hidden}
 @media (max-width:700px){.gallery-list-card{align-items:flex-start;flex-wrap:wrap}.gallery-list-card>.admin-actions{width:100%;justify-content:flex-start}.gallery-list-card>.admin-status{margin-left:auto}}

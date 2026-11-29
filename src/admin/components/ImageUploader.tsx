@@ -1,3 +1,5 @@
+// Reusable image upload control for protected admin screens; uploads through POST /admin/upload/:page.
+// Rejects unsupported MIME types and files larger than 5 MB before sending them.
 import { useRef, useState } from 'react'
 import { ImagePlus, LoaderCircle, X } from 'lucide-react'
 import { adminApi } from '../services/api'
@@ -15,6 +17,7 @@ export default function ImageUploader({ page, value, onChange }: ImageUploaderPr
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  // Validates the browser file before uploading and exposes request errors in the control.
   async function selectFile(file?: File) {
     if (!file) return
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {

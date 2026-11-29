@@ -1,3 +1,5 @@
+// Serves /admin/security and changes credentials with POST /admin/password.
+// Successful changes clear the current session because the backend invalidates existing tokens.
 import { FormEvent, useState } from 'react'
 import { CheckCircle2, Eye, EyeOff, LoaderCircle, LockKeyhole } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -13,6 +15,7 @@ export default function ChangePasswordPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
+  // Enforces the UI password rules and signs the user out after a successful change.
   async function submit(event: FormEvent) {
     event.preventDefault()
     setError('')

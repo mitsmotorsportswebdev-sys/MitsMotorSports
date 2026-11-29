@@ -1,3 +1,5 @@
+// Serves /admin/gallery; uses the gallery-card and gallery-photo admin endpoints.
+// Cards are loaded and numbered per program, and the browser prepares photos below 380 KB before upload.
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { ImagePlus, LoaderCircle, Pencil, Plus, Save, Trash2, Upload, X } from 'lucide-react'
 import { ApiError, adminApi, resolveImageUrl } from '../services/api'
@@ -12,6 +14,7 @@ const programs: Array<{ id: Program; label: string }> = [
 ]
 
 function message(error: unknown) { return error instanceof ApiError ? error.message : 'Unable to complete the request.' }
+// Supplies the optional card fields as editable strings while preserving publication state.
 function draftFrom(item?: GalleryItem): Draft {
   return { number: item ? String(item.number) : '', title: item?.title || '', description: item?.description || '', caption: item?.caption || '', year: item?.year ? String(item.year) : '', published: item?.published ?? true }
 }
@@ -19,6 +22,7 @@ function FieldError({ errors, field }: { errors: Record<string, string[]>; field
   return <>{errors[field]?.map((item) => <small className="admin-field-error" key={item}>{item}</small>)}</>
 }
 
+// Resizes photos to at most 1600 pixels on the longest side and encodes them under the upload size limit.
 async function preparePhoto(file: File) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Only JPEG, PNG, or WebP images are accepted.')
   const source = await createImageBitmap(file)
@@ -53,6 +57,7 @@ export default function GalleryAdminPage() {
   const label = programs.find((item) => item.id === program)?.label
   const visibleItems = useMemo(() => [...items].sort((a, b) => a.number - b.number), [items])
 
+  // The backend's unique card number is scoped by program, so each tab loads its own cards.
   async function load() {
     setLoading(true)
     try { setItems(await adminApi.getGallery(program)) } catch (err) { setError(message(err)) } finally { setLoading(false) }
@@ -73,6 +78,7 @@ export default function GalleryAdminPage() {
       published: draft.published,
     }
   }
+  // Treats a duplicate number separately so its validation message stays beside the number field.
   async function save(event: FormEvent) {
     event.preventDefault(); setSaving(true); setError(''); setErrors({})
     try {
@@ -91,10 +97,12 @@ export default function GalleryAdminPage() {
   async function toggle(item: GalleryItem) {
     try { await adminApi.updateGallery(item.id, { published: !item.published }); await load() } catch (err) { setError(message(err)) }
   }
+  // Removes a card only after warning that its photos are also deleted.
   async function remove(item: GalleryItem) {
     if (!window.confirm(`Delete "${item.title}" and all its photos?`)) return
     try { await adminApi.deleteGallery(item.id); await load() } catch (err) { setError(message(err)) }
   }
+  // Processes selected files one at a time so each server response updates the current photo count.
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || [])
     event.target.value = ''

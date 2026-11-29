@@ -1,3 +1,5 @@
+// Serves /admin/login and authenticates with POST /admin/login.
+// A successful admin login stores the token and user in sessionStorage, then returns to the requested route.
 import { FormEvent, useState } from 'react'
 import { Eye, EyeOff, LoaderCircle, LockKeyhole } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -14,6 +16,7 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('')
   const message = (location.state as { message?: string } | null)?.message
 
+  // Keeps the requested protected destination after login while rejecting non-admin accounts.
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (!email.trim() || !password) { setError('Email and password are required.'); return }

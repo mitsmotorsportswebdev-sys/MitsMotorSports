@@ -1,3 +1,5 @@
+// Serves /admin/events/:id/registrations; manages rows with the event-registration admin endpoints.
+// Export includes pending rows only when explicitly selected; registration removal and bulk approval require confirmation.
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, adminApi, Registration, RegistrationPayload } from '../services/api'
@@ -9,9 +11,11 @@ const blank: RegistrationPayload = { fullName: '', email: '', mobile: '', depart
 
 export default function EventRegistrationsPage() {
   const { id = '' } = useParams(); const [event, setEvent] = useState<EventInfo | null>(null); const [rows, setRows] = useState<Registration[]>([]); const [search, setSearch] = useState(''); const [status, setStatus] = useState(''); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [editing, setEditing] = useState<Registration | null>(null); const [expanded, setExpanded] = useState<string[]>([]); const [includePending, setIncludePending] = useState(false)
+  // Reloads the event summary and filtered rows together so the table and seat counts stay aligned.
   async function load() { setLoading(true); setError(''); try { const [nextEvent, nextRows] = await Promise.all([adminApi.getEvent(id), adminApi.getRegistrations(id, search, status)]); setEvent(nextEvent as EventInfo); setRows(nextRows) } catch (err) { setError(err instanceof ApiError ? err.message : 'Unable to load registrations.') } finally { setLoading(false) } }
   useEffect(() => { void load() }, [id, search, status])
   async function action(work: () => Promise<unknown>) { try { await work(); await load() } catch (err) { setError(err instanceof ApiError ? err.message : 'The action could not be completed.') } }
+  // Keeps manual close/reopen behind an explicit confirmation.
   async function toggleRegistration() {
     if (!event) return
     const open = event.registrationOpen !== false
@@ -19,6 +23,7 @@ export default function EventRegistrationsPage() {
     await action(() => adminApi.setRegistrationOpen(id, !open))
   }
   function toggle(id: string) { setExpanded((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]) }
+  // Requests the selected export and downloads it using the server-provided filename when available.
   async function exportFile() { try { const response = await adminApi.downloadExport(id, includePending); const blob = await response.blob(); const disposition = response.headers.get('Content-Disposition') || ''; const name = disposition.match(/filename="?([^";]+)"?/i)?.[1] || 'registrations.xlsx'; const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = name; link.click(); URL.revokeObjectURL(link.href) } catch (err) { setError(err instanceof ApiError ? err.message : 'Unable to export registrations.') } }
   async function saveRegistration(event: React.FormEvent) { event.preventDefault(); if (!editing) return; await action(() => adminApi.updateRegistration(editing._id, editing)); setEditing(null) }
   if (loading && !event) return <div className="admin-state">Loading registrations...</div>
