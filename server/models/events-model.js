@@ -19,6 +19,7 @@ const eventSchema = new mongoose.Schema({
   allowedYears: { type: [Number], required: true, default: [1, 2, 3, 4] },
   // Capacity is measured in students and capped at 100,000.
   seatLimit: { type: Number, required: true, min: 1, max: 100000 },
+  reservedSeats: { type: Number, required: true, min: 0, default: 0 },
   closingAt: { type: Date, required: true },
   published: { type: Boolean, default: false },
   registrationOpen: { type: Boolean, default: true },
@@ -48,7 +49,7 @@ const registrationSchema = new mongoose.Schema({
 
 // Prevents the same normalized email from registering twice for one event.
 registrationSchema.index({ event: 1, email: 1 }, { unique: true })
-// MongoDB's TTL monitor removes registrations when expireAt is reached.
+// TTL expiry follows the event date plus retention, so expired registrations need no seat release.
 registrationSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 })
 
 export const Event = mongoose.models.Event || mongoose.model('Event', eventSchema)

@@ -22,6 +22,7 @@
     "reset-legacy": "node server/scripts/reset-legacy.js",
     "seed-gallery": "node server/scripts/seed-gallery.js",
     "reset-gallery": "node server/scripts/reset-gallery.js",
+    "reconcile-seats": "node server/scripts/reconcile-seats.js",
     "refresh-expiry": "node server/scripts/refresh-expiry.js",
     "test:events:integration": "node --env-file=.env --test server/tests/events.integration.mjs",
     "test:integration": "node --env-file=.env --test server/tests/events.integration.mjs server/tests/team.integration.mjs server/tests/legacy.integration.mjs server/tests/gallery.integration.mjs"

@@ -44,7 +44,19 @@ async function loadEventWithSeats(Event, Registration, id, publishedOnly = false
   return { event, seatsUsed: totals.get(id)?.seatsUsed || 0 }
 }
 
-// Rechecks capacity after insertion so concurrent requests cannot keep over-limit seats.
+// The event-document update makes seat reservations atomic across concurrent requests.
+async function reserveSeats(Event, eventId, headcount) {
+  return Event.findOneAndUpdate({
+    _id: eventId,
+    $expr: { $lte: [{ $add: [{ $ifNull: ['$reservedSeats', 0] }, headcount] }, '$seatLimit'] },
+  }, { $inc: { reservedSeats: headcount } }, { new: true })
+}
+
+// Counter adjustments compensate for successful registration changes or failed inserts.
+async function adjustReservedSeats(Event, eventId, difference) {
+  return Event.updateOne({ _id: eventId }, { $inc: { reservedSeats: difference } })
+}
+
 export async function registerEvent({ Event, Registration, eventId, data, retentionDays }) {
   const loaded = await loadEventWithSeats(Event, Registration, eventId, true)
   if (!loaded) throw Object.assign(new Error('Event not found.'), { status: 404 })
@@ -53,17 +65,29 @@ export async function registerEvent({ Event, Registration, eventId, data, retent
   if (state === 'ended') throw Object.assign(new Error('This event has ended.'), { status: 409 })
   if (state !== 'open') throw Object.assign(new Error('Registration is closed.'), { status: 409 })
   const headcount = 1 + (data.members?.length || 0)
-  if (headcount > event.seatLimit - seatsUsed) throw Object.assign(new Error(`Only ${Math.max(0, event.seatLimit - seatsUsed)} seats left.`), { status: 409 })
-  const item = await Registration.create({ ...data, event: event._id, headcount, expireAt: registrationExpiry(event.eventDate, retentionDays), website: undefined })
-  const later = await Registration.aggregate([
-    { $match: { event: event._id, _id: { $lte: item._id } } },
-    { $group: { _id: null, seatsUsed: { $sum: '$headcount' } } },
-  ])
-  if ((later[0]?.seatsUsed || 0) > event.seatLimit) {
-    await Registration.deleteOne({ _id: item._id })
+  if (headcount > event.seatLimit - seatsUsed) {
+    throw Object.assign(new Error(`Only ${Math.max(0, event.seatLimit - seatsUsed)} seats left.`), { status: 409 })
+  }
+  const reserved = await reserveSeats(Event, event._id, headcount)
+  if (!reserved) {
+    // The failed atomic update is final; reread only to preserve the original error choice.
+    const latest = await Event.findById(event._id)
+    if (!latest) throw Object.assign(new Error('Event not found.'), { status: 404 })
+    const latestSeats = latest.reservedSeats ?? 0
+    const latestState = registrationState(latest, latestSeats)
+    if (latestState === 'ended') throw Object.assign(new Error('This event has ended.'), { status: 409 })
+    if (latestState !== 'open') throw Object.assign(new Error('Registration is closed.'), { status: 409 })
+    const seatsLeft = Math.max(0, latest.seatLimit - latestSeats)
+    if (headcount > seatsLeft) throw Object.assign(new Error(`Only ${seatsLeft} seats left.`), { status: 409 })
     throw Object.assign(new Error('Registration is closed.'), { status: 409 })
   }
-  return { id: String(item._id), status: item.status }
+  try {
+    const item = await Registration.create({ ...data, event: event._id, headcount, expireAt: registrationExpiry(event.eventDate, retentionDays), website: undefined })
+    return { id: String(item._id), status: item.status }
+  } catch (registrationError) {
+    await adjustReservedSeats(Event, event._id, -headcount)
+    throw registrationError
+  }
 }
 
 export function mountEventRoutes(app, { Event, Registration, config, authenticate }) {
@@ -176,7 +200,15 @@ export function mountEventRoutes(app, { Event, Registration, config, authenticat
     if (await Registration.exists({ event: current._id }) && (parsed.participation !== current.participation || parsed.collegeOnly !== current.collegeOnly)) {
       return error(response, 409, 'Participation and college-only settings cannot change after registrations exist.')
     }
-    const event = await Event.findByIdAndUpdate(current._id, parsed, { new: true, runValidators: true })
+    const event = await Event.findOneAndUpdate({
+      _id: current._id,
+      $expr: { $lte: [{ $ifNull: ['$reservedSeats', 0] }, parsed.seatLimit] },
+    }, parsed, { new: true, runValidators: true })
+    if (!event) {
+      const latest = await Event.findById(current._id, { reservedSeats: 1 })
+      if (!latest) return error(response, 404, 'Event not found.')
+      return error(response, 409, `Cannot lower seat limit below ${latest.reservedSeats ?? 0} reserved seats.`)
+    }
     if (parsed.eventDate !== current.eventDate) {
       await Registration.updateMany({ event: current._id }, { expireAt: registrationExpiry(parsed.eventDate, config.retentionDays) })
     }
@@ -210,17 +242,34 @@ export function mountEventRoutes(app, { Event, Registration, config, authenticat
     const current = await Registration.findById(request.params.id)
     if (!current) return error(response, 404, 'Registration not found.')
     const event = await Event.findById(current.event)
+    if (!event) return error(response, 404, 'Event not found.')
     const merged = { ...current.toObject(), ...request.body }
-    delete merged._id; delete merged.event; delete merged.headcount; delete merged.status; delete merged.registeredAt
+    delete merged._id; delete merged.event; delete merged.headcount; delete merged.status; delete merged.registeredAt; delete merged.expireAt
     const parsed = parseValidation(registrationSchemaFor(event).safeParse(merged), response, 'Please correct the registration fields.')
     if (!parsed) return undefined
+    const headcount = 1 + (parsed.members?.length || 0)
+    const difference = headcount - current.headcount
+    if (difference > 0 && !await reserveSeats(Event, current.event, difference)) {
+      return error(response, 409, 'Not enough seats; raise the seat limit first.')
+    }
+    let row
     try {
-      const row = await Registration.findByIdAndUpdate(current._id, { ...parsed, headcount: 1 + (parsed.members?.length || 0) }, { new: true, runValidators: true })
-      return response.json({ success: true, data: viewRegistration(row) })
+      row = await Registration.findOneAndUpdate(
+        { _id: current._id, headcount: current.headcount },
+        { ...parsed, headcount },
+        { new: true, runValidators: true },
+      )
     } catch (updateError) {
+      if (difference > 0) await adjustReservedSeats(Event, current.event, -difference)
       if (updateError.code === 11000) return error(response, 409, 'This email is already registered for this event.')
       throw updateError
     }
+    if (!row) {
+      if (difference > 0) await adjustReservedSeats(Event, current.event, -difference)
+      return error(response, 409, 'Registration changed; reload and try again.')
+    }
+    if (difference < 0) await adjustReservedSeats(Event, current.event, difference)
+    return response.json({ success: true, data: viewRegistration(row) })
   })
 
   // POST /api/admin/registrations/:id/approve: admin; approves one registration.
@@ -242,6 +291,7 @@ export function mountEventRoutes(app, { Event, Registration, config, authenticat
     if (request.body?.confirm !== true) return error(response, 400, 'Explicit confirmation is required.')
     const row = await Registration.findByIdAndDelete(request.params.id)
     if (!row) return error(response, 404, 'Registration not found.')
+    await adjustReservedSeats(Event, row.event, -row.headcount)
     return response.json({ success: true })
   })
 

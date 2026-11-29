@@ -76,6 +76,7 @@ MongoDB connection and backend environment values.
 - `reset-legacy` — reset legacy data.
 - `seed-gallery` — seed gallery data.
 - `reset-gallery` — reset gallery data.
+- `reconcile-seats` — recompute reserved seat counters from registrations; safe to rerun when no registration writes are in flight.
 - `refresh-expiry` — refresh event registration expiry dates.
 - `test:events:integration` — run the Events integration test.
 - `test:integration` — run Events, Team, Legacy, and Gallery integration tests.
