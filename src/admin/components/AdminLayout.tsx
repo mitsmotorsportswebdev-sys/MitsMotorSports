@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CalendarDays, FolderKanban, GraduationCap, History, Image, LayoutDashboard, LockKeyhole, LogOut, Menu, PanelLeftClose, UsersRound, X } from 'lucide-react'
+import { adminApi } from '../services/api'
 import { clearAuth, getUser } from '../services/auth'
 import '../styles/admin.css'
 
@@ -31,10 +32,16 @@ export default function AdminLayout() {
     return () => document.documentElement.classList.remove('admin-active')
   }, [])
 
-  // Clears the session before returning the user to the login route.
-  function logout() {
-    clearAuth()
-    navigate('/admin/login', { replace: true })
+  // Revokes all devices before clearing this tab and returning to login.
+  async function logout() {
+    try {
+      await adminApi.logout()
+    } catch (error) {
+      console.error('Admin logout request failed; clearing this browser session.', error)
+    } finally {
+      clearAuth()
+      navigate('/admin/login', { replace: true })
+    }
   }
 
   return (

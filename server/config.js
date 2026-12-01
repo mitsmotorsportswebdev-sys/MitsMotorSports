@@ -16,6 +16,21 @@ export function loadConfig(env = process.env) {
   // TRUST_PROXY is the trusted proxy hop count; default 0.
   const trustProxy = Number(env.TRUST_PROXY ?? 0)
   if (!Number.isInteger(trustProxy) || trustProxy < 0) throw new Error('TRUST_PROXY must be a non-negative integer')
+  // SESSION_HOURS sets the fixed admin token lifetime; default 8 hours.
+  const sessionHours = Number(env.SESSION_HOURS ?? 8)
+  if (!Number.isFinite(sessionHours) || sessionHours <= 0) throw new Error('SESSION_HOURS must be a positive number')
+  const passwordChangeIpWindowMs = Number(env.ADMIN_PASSWORD_IP_RATE_LIMIT_WINDOW_MS || 900_000)
+  const passwordChangeIpLimit = Number(env.ADMIN_PASSWORD_IP_RATE_LIMIT_MAX || 5)
+  const passwordChangeAccountWindowMs = Number(env.ADMIN_PASSWORD_ACCOUNT_RATE_LIMIT_WINDOW_MS || 900_000)
+  const passwordChangeAccountLimit = Number(env.ADMIN_PASSWORD_ACCOUNT_RATE_LIMIT_MAX || 5)
+  for (const [name, value] of [
+    ['ADMIN_PASSWORD_IP_RATE_LIMIT_WINDOW_MS', passwordChangeIpWindowMs],
+    ['ADMIN_PASSWORD_IP_RATE_LIMIT_MAX', passwordChangeIpLimit],
+    ['ADMIN_PASSWORD_ACCOUNT_RATE_LIMIT_WINDOW_MS', passwordChangeAccountWindowMs],
+    ['ADMIN_PASSWORD_ACCOUNT_RATE_LIMIT_MAX', passwordChangeAccountLimit],
+  ]) {
+    if (!Number.isInteger(value) || value <= 0) throw new Error(`${name} must be a positive integer`)
+  }
   // EVENTS_RATE_LIMIT_WINDOW_MS sets the registration limit window; default 600000 ms.
   const registrationRateWindowMs = Number(env.EVENTS_RATE_LIMIT_WINDOW_MS || 600_000)
   // EVENTS_RATE_LIMIT_MAX sets registrations allowed per window; default 10.
@@ -31,12 +46,14 @@ export function loadConfig(env = process.env) {
   // REGISTRATION_RETENTION_DAYS controls automatic expiry; default 90 days.
   const retentionDays = env.REGISTRATION_RETENTION_DAYS === undefined ? 90 : Number(env.REGISTRATION_RETENTION_DAYS)
   if (!Number.isInteger(retentionDays) || retentionDays < 1 || retentionDays > 3650) throw new Error('REGISTRATION_RETENTION_DAYS must be an integer from 1 to 3650')
-  // JWT_EXPIRES_IN sets token lifetime; default 8h.
   // NODE_ENV identifies the runtime environment; default development.
   return {
     port, mongoUri: env.MONGODB_URI, jwtSecret: env.JWT_SECRET,
-    jwtExpiresIn: env.JWT_EXPIRES_IN || '8h', clientUrl: env.CLIENT_URL,
+    sessionHours, jwtExpiresIn: `${sessionHours}h`, clientUrl: env.CLIENT_URL,
     adminEmail: env.ADMIN_EMAIL.trim().toLowerCase(), trustProxy, registrationRateWindowMs,
-    registrationRateLimit, teamRateLimitWindowMs, teamRateLimitMax, retentionDays, nodeEnv: env.NODE_ENV || 'development',
+    registrationRateLimit, teamRateLimitWindowMs, teamRateLimitMax, retentionDays,
+    passwordChangeIpWindowMs, passwordChangeIpLimit,
+    passwordChangeAccountWindowMs, passwordChangeAccountLimit,
+    nodeEnv: env.NODE_ENV || 'development',
   }
 }

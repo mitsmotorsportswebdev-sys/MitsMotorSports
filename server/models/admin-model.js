@@ -8,6 +8,7 @@ const adminSchema = new mongoose.Schema({
   role: { type: String, enum: ['admin'], required: true, default: 'admin' },
   createdAt: { type: Date, required: true, default: Date.now },
   passwordChangedAt: { type: Date, required: true, default: Date.now },
+  tokenVersion: { type: Number, required: true, default: 0 },
 }, { versionKey: false })
 
 export const Admin = mongoose.models.Admin || mongoose.model('Admin', adminSchema)

@@ -15,6 +15,7 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const message = (location.state as { message?: string } | null)?.message
+    || (new URLSearchParams(location.search).has('sessionExpired') ? 'Session expired, please sign in again' : undefined)
 
   // Keeps the requested protected destination after login while rejecting non-admin accounts.
   async function submit(event: FormEvent) {

@@ -19,25 +19,25 @@ create a second frontend project.
 
 ## API routes used
 
-Public reads use `GET /api/home`, `/about`, `/projects`, `/team`, and
-`/projects/alumni` for the public alumni page; other public reads use `/alumni`,
-`/sponsors`, `/gallery`, and `/legacy`.
+The current backend route inventory, with every route marked public or admin,
+is maintained in the README's API overview. Admin authentication is provided by
+public `POST /api/admin/login` and authenticated `GET /api/admin/session`,
+`POST /api/admin/logout`, and `POST /api/admin/password`.
 
-Authenticated writes use:
-
-- `POST /api/admin/login`
-- `GET /api/admin/session`
-- `POST /api/admin/password`
-- `PUT /api/admin/home`
-- `PUT /api/admin/about`
-- `POST /api/admin/projects`
-- `GET /api/admin/events`
-- `POST /api/admin/events`
-- `POST /api/admin/upload/{home|about|projects|team|alumni|sponsors|gallery|legacy}`
+The frontend still references `POST /api/admin/upload/:page`, but this backend
+does not register that endpoint or separate `/api/admin/alumni` CRUD routes.
+Implemented image upload/delete routes are nested under Projects/Team, Legacy,
+and Gallery and are individually protected by the auth middleware.
 
 The API client adds the Bearer token centrally and clears the session on a `401`
 response. Normal browser session storage is used for the short-lived JWT and
 admin user record; passwords are never stored.
+
+Admin sessions have a fixed lifetime configured by `SESSION_HOURS` (8 hours by
+default) and are not refreshed. Logout and password changes revoke tokens for
+all devices; signing out from one device therefore signs out every device.
+Expired admin API responses clear this tab's session and return to login.
+Password changes require at least 12 characters and no more than 72 UTF-8 bytes.
 
 ## Environment
 

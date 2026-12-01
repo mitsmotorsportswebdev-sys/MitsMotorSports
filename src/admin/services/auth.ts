@@ -9,6 +9,19 @@ export function getToken() {
   return sessionStorage.getItem(tokenKey)
 }
 
+// Treat malformed or expired JWTs as unusable before making an admin API request.
+export function isTokenExpired(token: string) {
+  try {
+    const encodedPayload = token.split('.')[1]
+    if (!encodedPayload) return true
+    const base64 = encodedPayload.replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as { exp?: unknown }
+    return typeof payload.exp !== 'number' || payload.exp <= Date.now() / 1000
+  } catch {
+    return true
+  }
+}
+
 // Clears malformed cached user data rather than treating it as a valid session.
 export function getUser(): AdminUser | null {
   const stored = sessionStorage.getItem(userKey)

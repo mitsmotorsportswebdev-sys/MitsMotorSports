@@ -21,8 +21,12 @@ Backend environment variables:
 - `CLIENT_URL` — allowed frontend origin.
 - `ADMIN_EMAIL` — email address for the configured admin.
 - `PORT` — server port; defaults to `5000`.
-- `JWT_EXPIRES_IN` — admin token lifetime; defaults to `8h`.
+- `SESSION_HOURS` — fixed admin token lifetime in hours; defaults to `8`; tokens do not refresh.
 - `TRUST_PROXY` — number of trusted proxy hops; defaults to `0`.
+- `ADMIN_PASSWORD_IP_RATE_LIMIT_WINDOW_MS` / `ADMIN_PASSWORD_IP_RATE_LIMIT_MAX` —
+  password-change limit per IP; defaults to `900000` ms and `5` attempts.
+- `ADMIN_PASSWORD_ACCOUNT_RATE_LIMIT_WINDOW_MS` / `ADMIN_PASSWORD_ACCOUNT_RATE_LIMIT_MAX` —
+  password-change limit per admin account; defaults to `900000` ms and `5` attempts.
 - `EVENTS_RATE_LIMIT_WINDOW_MS` — event registration rate-limit window; defaults to `600000`.
 - `EVENTS_RATE_LIMIT_MAX` — event registrations per window; defaults to `10`.
 - `TEAM_RATE_LIMIT_WINDOW_MS` — public team/project rate-limit window; defaults to `900000`.
@@ -90,6 +94,18 @@ separate test database; its database name must end in `_test`.
 ## API overview
 
 Admin endpoints require authentication.
+
+### Admin authentication (`server/app.js`)
+
+- Public: `POST /api/admin/login` — verify credentials and issue a fixed-lifetime JWT.
+- Admin: `GET /api/admin/session` — validate the current session.
+- Admin: `POST /api/admin/logout` — revoke all admin sessions on every device.
+- Admin: `POST /api/admin/password` — change the password and revoke all sessions.
+
+Tokens are stored in the browser tab's `sessionStorage`; there is no refresh flow.
+Logout and password changes increment the admin's token version, invalidating every
+previously issued token. New passwords require at least 12 characters and no more
+than 72 UTF-8 bytes.
 
 ### Events (`server/routes/event-routes.js`)
 

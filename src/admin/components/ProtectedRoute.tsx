@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { adminApi } from '../services/api'
-import { getUser } from '../services/auth'
+import { clearAuth, getToken, getUser, isTokenExpired } from '../services/auth'
 
 export default function ProtectedRoute() {
   const location = useLocation()
   const user = getUser()
+  const token = getToken()
+  const tokenExpired = Boolean(token && isTokenExpired(token))
   const [checking, setChecking] = useState(Boolean(user))
   const [valid, setValid] = useState(false)
 
@@ -20,7 +22,11 @@ export default function ProtectedRoute() {
     adminApi.getSession().then(() => setValid(true)).catch(() => setValid(false)).finally(() => setChecking(false))
   }, [user?.id])
 
-  if (!user || user.role !== 'admin') {
+  if (tokenExpired) {
+    clearAuth()
+    return <Navigate to="/admin/login" replace state={{ message: 'Session expired, please sign in again' }} />
+  }
+  if (!user || user.role !== 'admin' || !token) {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
   }
   if (checking) return <div className="admin-auth-loading">Checking session...</div>

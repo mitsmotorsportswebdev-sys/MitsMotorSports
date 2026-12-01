@@ -8,12 +8,16 @@ import type {
   ApiEnvelope,
   AuthResponse,
   GalleryItem,
-  ImageAsset,
   LegacyItem,
   Project,
 } from '../types'
 
 const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
+
+function expireAdminSession() {
+  clearAuth()
+  window.location.assign('/admin/login?sessionExpired=1')
+}
 
 // Resolves backend-relative image paths without rewriting URLs that already have their own origin.
 export function resolveImageUrl(url?: string | null): string {
@@ -84,8 +88,7 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
   }
 
   if (response.status === 401 && authenticated) {
-    clearAuth()
-    window.location.assign('/admin/login')
+    expireAdminSession()
   }
   if (!response.ok) {
     throw new ApiError(payload?.message || getStatusMessage(response.status), response.status, payload?.fields)
@@ -119,6 +122,8 @@ export const adminApi = {
     method: 'POST',
     body: JSON.stringify({ currentPassword, newPassword }),
   }, true),
+  // Auth: revokes all admin sessions through POST /admin/logout.
+  logout: () => request<void>('/admin/logout', { method: 'POST' }, true),
   // Projects/crew: lists editable projects through GET /admin/projects.
   getAdminProjects: () => request<AdminProjectSummary[]>('/admin/projects', {}, true),
   // Projects/crew: loads one project and its groups/members.
@@ -228,6 +233,7 @@ export const adminApi = {
     const response = await fetch(`${apiUrl}/admin/events/${id}/export${includePending ? '?includePending=true' : ''}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
+    if (response.status === 401) expireAdminSession()
     if (!response.ok) throw new ApiError('Unable to download the export.', response.status)
     return response
   },
@@ -236,12 +242,6 @@ export const adminApi = {
     method: 'PATCH',
     body: JSON.stringify(event),
   }, true),
-  // Images: uploads a page-scoped image as multipart form data.
-  uploadImage: async (page: string, file: File) => {
-    const body = new FormData()
-    body.append('image', file)
-    return request<ImageAsset>(`/admin/upload/${page}`, { method: 'POST', body }, true)
-  },
   // Connection: checks the public home endpoint without requiring an admin token.
   checkConnection: () => request('/home'),
 }

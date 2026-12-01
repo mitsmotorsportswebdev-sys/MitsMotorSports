@@ -29,8 +29,20 @@ const value = (actual, expected, response) => assert.deepEqual(actual, expected,
 
 // Connects to the explicitly configured test database.
 test.before(async () => mongoose.connect(uri))
-// Clears all shared project/team/image collections before each case.
-test.beforeEach(async () => Promise.all([Project.deleteMany({}), Group.deleteMany({}), Member.deleteMany({}), Image.deleteMany({})]))
+// Clears project/team records and only their referenced images before each case.
+test.beforeEach(async () => {
+  const [projects, members] = await Promise.all([
+    Project.find({}, { heroImage: 1 }),
+    Member.find({}, { image: 1 }),
+  ])
+  const imageIds = [...projects.map((project_) => project_.heroImage), ...members.map((member_) => member_.image)].filter(Boolean)
+  await Promise.all([
+    Project.deleteMany({}),
+    Group.deleteMany({}),
+    Member.deleteMany({}),
+    imageIds.length ? Image.deleteMany({ _id: { $in: imageIds } }) : Promise.resolve(),
+  ])
+})
 // Closes the database connection after this file's tests.
 test.after(async () => mongoose.disconnect())
 

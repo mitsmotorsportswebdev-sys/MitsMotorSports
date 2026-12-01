@@ -25,7 +25,7 @@
     "reconcile-seats": "node server/scripts/reconcile-seats.js",
     "refresh-expiry": "node server/scripts/refresh-expiry.js",
     "test:events:integration": "node --env-file=.env --test server/tests/events.integration.mjs",
-    "test:integration": "node --env-file=.env --test server/tests/events.integration.mjs server/tests/team.integration.mjs server/tests/legacy.integration.mjs server/tests/gallery.integration.mjs"
+    "test:integration": "node --env-file=.env --test --test-concurrency=1 server/tests/events.integration.mjs server/tests/team.integration.mjs server/tests/legacy.integration.mjs server/tests/gallery.integration.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
